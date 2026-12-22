@@ -46,13 +46,13 @@
 - 字体栈：系统 UI 字体优先（`-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif`），不加载网络字体（性能优先）
 - 首屏标题 `clamp(3rem, 10vw, 7.5rem)`，字重 800，字距 `-0.04em`
 
-| Token | 值 | 用途 |
-| --- | --- | --- |
-| `--fs-hero` | `clamp(3rem, 10vw, 7.5rem)` | 首屏标题 |
-| `--fs-h2` | `clamp(1.75rem, 3vw, 2.5rem)` | 区块标题 |
-| `--fs-h3` | `1.25rem` | 卡片标题 |
-| `--fs-body` | `1rem` | 正文 |
-| `--fs-sm` | `0.875rem` | 辅助信息 |
+| Token       | 值                            | 用途     |
+| ----------- | ----------------------------- | -------- |
+| `--fs-hero` | `clamp(3rem, 10vw, 7.5rem)`   | 首屏标题 |
+| `--fs-h2`   | `clamp(1.75rem, 3vw, 2.5rem)` | 区块标题 |
+| `--fs-h3`   | `1.25rem`                     | 卡片标题 |
+| `--fs-body` | `1rem`                        | 正文     |
+| `--fs-sm`   | `0.875rem`                    | 辅助信息 |
 
 ### 1.4 间距与圆角
 
@@ -72,7 +72,6 @@
 
 - 内联 SVG（stroke 风格，24×24，`currentColor`），**不用 emoji**
 - 社交图标自托管 SVG，不引外部请求
-
 
 ## 2. 首页视觉方案（关键）
 
@@ -113,17 +112,14 @@
 
 ### 2.1 各页布局
 
-| 页面 | 布局要点 |
-| --- | --- |
-| `/` | Hero → Bento Grid 作品 → 关于摘要 → 文章 → 页脚 |
+| 页面                | 布局要点                                                       |
+| ------------------- | -------------------------------------------------------------- |
+| `/`                 | Hero → Bento Grid 作品 → 关于摘要 → 文章 → 页脚                |
 | `/projects/[slug]/` | 标题 + 返回链接；左信息（角色/年份/技术栈/链接），右大图；正文 |
-| `/blog/` | 文章卡片流（封面 + 标题 + 日期 + 摘要）；空状态 |
-| `/blog/[slug]/` | 正文排版（`max-width: 68ch`）、标题层级、代码块 |
-| `/about/` | 头像光环 + 简介 + 技能 + 经历；缺内容占位 |
-| `/404/` | 大字 404 + “这里什么都没有” + 返回首页按钮 |
-
-
-
+| `/blog/`            | 文章卡片流（封面 + 标题 + 日期 + 摘要）；空状态                |
+| `/blog/[slug]/`     | 正文排版（`max-width: 68ch`）、标题层级、代码块                |
+| `/about/`           | 头像光环 + 简介 + 技能 + 经历；缺内容占位                      |
+| `/404/`             | 大字 404 + “这里什么都没有” + 返回首页按钮                     |
 
 ## 3. 组件划分
 
@@ -175,18 +171,18 @@ src/
 
 ## 4. 技术选型及理由
 
-| 选择 | 理由 | 被否方案 |
-| --- | --- | --- |
-| **Astro 5**（静态输出） | 默认零 JS、内容集合内置、构建快，适合内容站 | Next.js（过重）、纯 HTML（难维护） |
-| **Tailwind CSS 4** | 与 Astro 官方集成；设计 token 映射到 `@theme` | CSS Modules（重复多） |
-| **原生 CSS 动画 + 按需 JS** | 性能预算紧；GSAP 仅用于 Hero 序列且动态 `import()` | 全量 GSAP / Framer Motion（体积大） |
-| **TypeScript + `astro check`** | 类型检查可作 CI 门禁 | 纯 JS（无门禁） |
-| **ESLint + Prettier** | 统一风格，CI 可拦截 | — |
-| **Vitest** | 单测工具函数（`github.ts` 兜底、`seo.ts`、motion 判定） | Jest（配置重） |
-| **Playwright** | E2E：首页、导航、主题切换、项目 dialog、404、移动视口 | Cypress |
-| **Lighthouse CI** | 性能预算门禁（≥ 90） | 手动跑 |
-| **lychee** | 链接检查（内部 + 外部缓存） | 手点 |
-| **Dependabot** | npm + GitHub Actions 自动更新 PR | Renovate |
+| 选择                           | 理由                                                    | 被否方案                            |
+| ------------------------------ | ------------------------------------------------------- | ----------------------------------- |
+| **Astro 5**（静态输出）        | 默认零 JS、内容集合内置、构建快，适合内容站             | Next.js（过重）、纯 HTML（难维护）  |
+| **Tailwind CSS 4**             | 与 Astro 官方集成；设计 token 映射到 `@theme`           | CSS Modules（重复多）               |
+| **原生 CSS 动画 + 按需 JS**    | 性能预算紧；GSAP 仅用于 Hero 序列且动态 `import()`      | 全量 GSAP / Framer Motion（体积大） |
+| **TypeScript + `astro check`** | 类型检查可作 CI 门禁                                    | 纯 JS（无门禁）                     |
+| **ESLint + Prettier**          | 统一风格，CI 可拦截                                     | —                                   |
+| **Vitest**                     | 单测工具函数（`github.ts` 兜底、`seo.ts`、motion 判定） | Jest（配置重）                      |
+| **Playwright**                 | E2E：首页、导航、主题切换、项目 dialog、404、移动视口   | Cypress                             |
+| **Lighthouse CI**              | 性能预算门禁（≥ 90）                                    | 手动跑                              |
+| **lychee**                     | 链接检查（内部 + 外部缓存）                             | 手点                                |
+| **Dependabot**                 | npm + GitHub Actions 自动更新 PR                        | Renovate                            |
 
 > 详细决策记录见 `docs/adr/`。
 
