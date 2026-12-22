@@ -98,7 +98,9 @@ lychee --offline --no-progress --root-dir "$PWD/dist" "$PWD/dist"
 - `src/pages/index.astro` — 首页（Hero → Bento → About → Posts）
 - `src/components/ui/` — 通用组件（GlassPanel、GradientText、Icon、Picture…）
 - `src/components/sections/` — 页面区块（SiteNav、Hero、ProjectBento…）
-- `src/lib/motion.ts` — 滚动入场 / 光标光晕 / 悬停倾斜（按需 `import()`）
+- `src/components/islands/` — 我们的 React island（玻璃导航 / 玻璃主按钮 / 玻璃项目卡片）
+- `src/components/liquid-glass/` — 第三方原样源码（见上节「第三方源码」）
+- `src/lib/motion.ts` — 滚动入场 / 光标光晕（移动即显示）/ 悬停倾斜（按需 `import()`）
 - `src/lib/seo.ts` — SEO 元信息拼装（有单测）
 - `src/lib/github.ts` — 构建时拉取 GitHub 项目，失败时兜底本地数据（有单测）
 

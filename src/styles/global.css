@@ -2,6 +2,12 @@
 @import './tokens.css';
 
 /*
+ * 深色变体：项目用 `<html data-theme="dark|light">` 而非 `.dark` class。
+ * liquid-glass 组件的 CSS fallback 里带 `dark:` 前缀，这里让它指向 data-theme。
+ */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/*
  * Tailwind v4 主题：把 tokens.css 里的设计变量映射成工具类。
  * `inline` 表示工具类里直接展开 var()，因此 html[data-theme] 切换
  * 仍然生效（运行时的 --color-* 来自 tokens.css）。
@@ -143,8 +149,8 @@
     }
 
     .glass {
-      backdrop-filter: none;
       -webkit-backdrop-filter: none;
+      backdrop-filter: none;
       background: var(--color-surface);
     }
 
@@ -173,8 +179,8 @@
   .glass {
     background: var(--color-surface-glass);
     border: 1px solid var(--color-border);
-    backdrop-filter: blur(16px) saturate(140%);
     -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
   }
 
   /* 渐变文字（带纯色回退） */
