@@ -1,0 +1,49 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SiteNav from '@components/sections/SiteNav.astro';
+import SiteFooter from '@components/sections/SiteFooter.astro';
+import EmptyState from '@components/ui/EmptyState.astro';
+
+const posts = (await getCollection('posts'))
+  .filter((p) => !p.data.draft)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const formatDate = (d: Date) =>
+  new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: 'short', day: 'numeric' }).format(d);
+---
+
+<BaseLayout title="博客" description="一些做完项目之后的记录。" path="/blog/">
+  <SiteNav />
+  <main id="main" class="container-content pb-16 pt-16">
+    <p class="text-xs uppercase tracking-[0.2em] text-subtle">Writing</p>
+    <h1 class="mt-2 text-3xl font-extrabold text-text">博客</h1>
+
+    {
+      posts.length === 0 ? (
+        <div class="mt-8">
+          <EmptyState title="还没有文章" description="这里会放一些做完项目之后的记录。" />
+        </div>
+      ) : (
+        <ul class="mt-8 grid gap-4">
+          {posts.map((post) => (
+            <li class="reveal">
+              <a
+                href={`/blog/${post.id.replace(/\.(mdx|md)$/, '')}/`}
+                class="glass flex items-center justify-between gap-4 rounded-card p-5 transition-colors hover:border-accent"
+              >
+                <span>
+                  <span class="block text-base font-semibold text-text">{post.data.title}</span>
+                  <span class="mt-1 block text-sm text-muted">{post.data.summary}</span>
+                </span>
+                <time class="shrink-0 text-xs text-subtle" datetime={post.data.date.toISOString()}>
+                  {formatDate(post.data.date)}
+                </time>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </main>
+  <SiteFooter />
+</BaseLayout>

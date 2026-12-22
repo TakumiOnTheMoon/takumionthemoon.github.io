@@ -1,0 +1,14 @@
+---
+/** 渐变文字（带纯色回退） */
+interface Props {
+  as?: 'span' | 'h1' | 'h2' | 'p';
+  flow?: boolean;
+  class?: string;
+}
+
+const { as: Tag = 'span', flow = false, class: className = '' } = Astro.props;
+---
+
+<Tag class={`gradient-text ${flow ? 'gradient-flow' : ''} ${className}`}>
+  <slot />
+</Tag>

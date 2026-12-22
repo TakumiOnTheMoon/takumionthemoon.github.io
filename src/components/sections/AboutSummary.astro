@@ -1,0 +1,32 @@
+---
+import { site } from '@config/site';
+import Badge from '@components/ui/Badge.astro';
+import Button from '@components/ui/Button.astro';
+---
+
+<section class="container-content pb-16" aria-labelledby="about-heading">
+  <div class="reveal glass grid gap-8 rounded-card p-6 sm:grid-cols-[1.4fr_.6fr] sm:p-8">
+    <div>
+      <p class="text-xs uppercase tracking-[0.2em] text-subtle">About</p>
+      <h2 id="about-heading" class="mt-2 font-bold text-text" style="font-size: var(--fs-h2)">
+        关于
+      </h2>
+      <p class="mt-4 max-w-[52ch] text-muted">{site.profile.bio}</p>
+      <div class="mt-6">
+        <Button href="/about/" variant="ghost">了解更多</Button>
+      </div>
+    </div>
+    <div>
+      <p class="text-xs uppercase tracking-[0.2em] text-subtle">Skills</p>
+      <ul class="mt-3 flex flex-wrap gap-2">
+        {
+          site.skills.map((skill) => (
+            <li>
+              <Badge>{skill}</Badge>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,16 @@
+---
+import { site } from '@config/site';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.profile.name,
+  url: site.url,
+  image: `${site.url}${site.profile.avatar}`,
+  jobTitle: site.profile.role,
+  description: site.profile.bio,
+  sameAs: ['https://github.com/TakumiOnTheMoon'],
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
