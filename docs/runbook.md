@@ -76,14 +76,18 @@ git push origin source
   4. 打开本地页面目测（桌面 + 手机）
   5. 在 PR 里附截图后再合并
 
-## 6. 分支保护（仓库设置）
+## 6. 分支保护（已配置）
 
-在 GitHub 仓库 **Settings → Branches** 为 `source` 添加规则：
+已在 GitHub 仓库为 `source` 分支启用保护：
 
-- Require a pull request before merging
-- Require status checks to pass before merging：勾选 `Quality gates`、`E2E tests`、`Link check`、`Lighthouse CI`
-- Require branches to be up to date before merging
+- Require a pull request before merging（`required_approving_review_count: 0`，单人维护无需他人审查）
+- Require status checks to pass：`Quality gates`、`E2E tests`、`Link check`、`Lighthouse CI`
+- Require branches to be up to date before merging（`strict: true`）
+- Require conversation resolution
 - Do not allow force pushes / deletions
+- **enforce_admins: true**（管理员同样受状态检查约束，不能用 admin 权限绕过）
+
+已合并的 PR 会触发 `Deploy to GitHub Pages`。**不要直接 push 到 `source`**（已被拒绝）。
 
 对应的 API 命令（需 admin 权限）：
 
@@ -91,10 +95,22 @@ git push origin source
 # 读取当前保护
 gh api repos/TakumiOnTheMoon/takumionthemoon.github.io/branches/source/protection
 
-# 应用保护（JSON 见仓库 scripts/protect-branch.json）
+# 应用保护（JSON 见仓库 scripts/protect-branch.json，需先走 PR 合并该文件改动）
 gh api -X PUT repos/TakumiOnTheMoon/takumionthemoon.github.io/branches/source/protection \
   --input scripts/protect-branch.json
 ```
+
+### 更新 Dependabot PR 时
+
+Dependabot PR 的分支在 `source` 变化后会 `BEHIND`。用本地 rebase + force push：
+
+```bash
+git checkout -B dependabot/<name> origin/dependabot/<name>
+git rebase source
+git push --force-with-lease origin dependabot/<name>
+```
+
+（`gh pr update-branch` 会因缺少 `workflow` scope 被拒绝。）
 
 ## 7. 密钥与权限
 
