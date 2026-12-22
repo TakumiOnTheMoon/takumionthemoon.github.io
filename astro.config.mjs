@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import tailwind from '@astrojs/tailwind';
+import react from '@astrojs/react';
+import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 import mdx from '@astrojs/mdx';
 
@@ -15,12 +16,13 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
   integrations: [
-    tailwind({
-      applyBaseStyles: false,
-    }),
+    react(),
     mdx(),
     sitemap({
       filter: (page) => !page.includes('/404'),
     }),
   ],
+  vite: {
+    plugins: [tailwindcss()],
+  },
 });

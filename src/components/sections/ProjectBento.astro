@@ -19,16 +19,16 @@ const sizeClass = (i: number, featured: boolean) => {
 <section class="container-content pb-16" aria-labelledby="projects-heading">
   <div class="mb-6 flex items-end justify-between gap-4">
     <div class="reveal">
-      <p class="text-xs uppercase tracking-[0.2em] text-subtle">Works</p>
+      <p class="text-subtle text-xs tracking-[0.2em] uppercase">Works</p>
       <h2
         id="projects-heading"
-        class="mt-2 text-2xl font-bold text-text"
+        class="text-text mt-2 text-2xl font-bold"
         style="font-size: var(--fs-h2)"
       >
         作品
       </h2>
     </div>
-    <a href="/projects/" class="text-sm text-muted transition-colors hover:text-accent">
+    <a href="/projects/" class="text-muted hover:text-accent text-sm transition-colors">
       全部项目 <Icon name="arrow-up-right" size={14} class="inline" />
     </a>
   </div>
@@ -42,18 +42,18 @@ const sizeClass = (i: number, featured: boolean) => {
           <li class={`reveal ${sizeClass(i, project.data.featured)}`}>
             <a
               href={`/projects/${slugOf(project)}/`}
-              class="tilt glass group flex h-full flex-col justify-between rounded-card p-5 transition-colors hover:border-accent"
+              class="tilt glass group rounded-card hover:border-accent flex h-full flex-col justify-between p-5 transition-colors"
             >
               <div>
                 <div class="flex items-start justify-between gap-3">
-                  <h3 class="text-base font-semibold text-text">{project.data.title}</h3>
+                  <h3 class="text-text text-base font-semibold">{project.data.title}</h3>
                   <Icon
                     name="arrow-up-right"
                     size={16}
-                    class="shrink-0 text-muted transition-colors group-hover:text-accent"
+                    class="text-muted group-hover:text-accent shrink-0 transition-colors"
                   />
                 </div>
-                <p class="mt-2 text-sm text-muted">{project.data.summary}</p>
+                <p class="text-muted mt-2 text-sm">{project.data.summary}</p>
               </div>
               {project.data.tags.length > 0 && (
                 <div class="mt-4 flex flex-wrap gap-2">

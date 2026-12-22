@@ -9,17 +9,17 @@ import Icon from '@components/ui/Icon.astro';
 const headline = ['把想法做成', '简单的东西'];
 ---
 
-<section class="container-content pb-16 pt-16 sm:pt-24">
+<section class="container-content pt-16 pb-16 sm:pt-24">
   <div class="grid items-center gap-12 lg:grid-cols-[1.3fr_.7fr]">
     <div class="reveal">
       <p
-        class="mb-4 inline-flex items-center gap-2 rounded-pill border border-border px-3 py-1 text-xs text-muted"
+        class="rounded-pill border-border text-muted mb-4 inline-flex items-center gap-2 border px-3 py-1 text-xs"
       >
         <span class="h-1.5 w-1.5 rounded-full bg-[color:var(--grad-2)]"></span>
         {site.profile.role}
       </p>
 
-      <h1 class="text-balance leading-[0.95] tracking-[-0.04em]" style="font-size: var(--fs-hero)">
+      <h1 class="leading-[0.95] tracking-[-0.04em] text-balance" style="font-size: var(--fs-hero)">
         {
           headline.map((line, i) => (
             <>
@@ -32,7 +32,7 @@ const headline = ['把想法做成', '简单的东西'];
         }
       </h1>
 
-      <p class="mt-6 max-w-[46ch] text-lg text-muted">{site.profile.tagline}</p>
+      <p class="text-muted mt-6 max-w-[46ch] text-lg">{site.profile.tagline}</p>
 
       <div class="mt-8 flex flex-wrap items-center gap-3">
         <Button href="/projects/">

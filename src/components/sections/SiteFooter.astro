@@ -6,17 +6,17 @@ import Icon from '@components/ui/Icon.astro';
 const year = new Date().getFullYear();
 ---
 
-<footer class="container-content pb-12 pt-16">
+<footer class="container-content pt-16 pb-12">
   <div
-    class="glass flex flex-col gap-6 rounded-card p-6 sm:flex-row sm:items-center sm:justify-between"
+    class="glass rounded-card flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:justify-between"
   >
-    <div class="text-sm text-muted">
+    <div class="text-muted text-sm">
       <p>
         &copy; {year}
         {site.profile.name} · Built with
         <a href="https://astro.build" target="_blank" rel="noopener noreferrer">Astro</a>
       </p>
-      {site.profile.location && <p class="mt-1 text-subtle">{site.profile.location}</p>}
+      {site.profile.location && <p class="text-subtle mt-1">{site.profile.location}</p>}
     </div>
     <ul class="flex items-center gap-3">
       {
@@ -26,7 +26,7 @@ const year = new Date().getFullYear();
               href={item.href}
               aria-label={item.label}
               title={item.label}
-              class="glass flex h-10 w-10 items-center justify-center rounded-pill text-text transition-colors hover:text-accent"
+              class="glass rounded-pill text-text hover:text-accent flex h-10 w-10 items-center justify-center transition-colors"
               {...(item.href.startsWith('mailto:') || item.href.startsWith('/')
                 ? {}
                 : { target: '_blank', rel: 'noopener noreferrer' })}

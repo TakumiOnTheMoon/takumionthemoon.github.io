@@ -4,7 +4,7 @@
 
 ## 项目概要
 
-- 纯静态个人主页（个人主页 + 作品集 + 博客），Astro 5 + Tailwind CSS 3
+- 纯静态个人主页（个人主页 + 作品集 + 博客），Astro 5 + Tailwind CSS v4 + React 19（island）
 - 仓库：`TakumiOnTheMoon/takumionthemoon.github.io`
 - 线上：https://takumionthemoon.github.io/
 

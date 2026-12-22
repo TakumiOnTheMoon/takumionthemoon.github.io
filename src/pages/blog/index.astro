@@ -14,9 +14,9 @@ const formatDate = (d: Date) =>
 
 <BaseLayout title="博客" description="一些做完项目之后的记录。" path="/blog/">
   <SiteNav />
-  <main id="main" class="container-content pb-16 pt-16">
-    <p class="text-xs uppercase tracking-[0.2em] text-subtle">Writing</p>
-    <h1 class="mt-2 text-3xl font-extrabold text-text">博客</h1>
+  <main id="main" class="container-content pt-16 pb-16">
+    <p class="text-subtle text-xs tracking-[0.2em] uppercase">Writing</p>
+    <h1 class="text-text mt-2 text-3xl font-extrabold">博客</h1>
 
     {
       posts.length === 0 ? (
@@ -29,13 +29,13 @@ const formatDate = (d: Date) =>
             <li class="reveal">
               <a
                 href={`/blog/${post.id.replace(/\.(mdx|md)$/, '')}/`}
-                class="glass flex items-center justify-between gap-4 rounded-card p-5 transition-colors hover:border-accent"
+                class="glass rounded-card hover:border-accent flex items-center justify-between gap-4 p-5 transition-colors"
               >
                 <span>
-                  <span class="block text-base font-semibold text-text">{post.data.title}</span>
-                  <span class="mt-1 block text-sm text-muted">{post.data.summary}</span>
+                  <span class="text-text block text-base font-semibold">{post.data.title}</span>
+                  <span class="text-muted mt-1 block text-sm">{post.data.summary}</span>
                 </span>
-                <time class="shrink-0 text-xs text-subtle" datetime={post.data.date.toISOString()}>
+                <time class="text-subtle shrink-0 text-xs" datetime={post.data.date.toISOString()}>
                   {formatDate(post.data.date)}
                 </time>
               </a>

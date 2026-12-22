@@ -29,17 +29,17 @@ const formatDate = (d: Date) =>
   type="article"
 >
   <SiteNav />
-  <main id="main" class="container-content pb-16 pt-16">
-    <a href="/blog/" class="inline-flex items-center gap-1 text-sm text-muted hover:text-accent">
+  <main id="main" class="container-content pt-16 pb-16">
+    <a href="/blog/" class="text-muted hover:text-accent inline-flex items-center gap-1 text-sm">
       <Icon name="arrow-right" size={14} class="rotate-180" /> 返回博客
     </a>
 
     <article class="prose-content mx-auto mt-6">
-      <h1 class="text-3xl font-extrabold text-text">{post.data.title}</h1>
-      <p class="mt-2 text-sm text-subtle">
+      <h1 class="text-text text-3xl font-extrabold">{post.data.title}</h1>
+      <p class="text-subtle mt-2 text-sm">
         <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
       </p>
-      {post.data.summary && <p class="mt-4 text-muted">{post.data.summary}</p>}
+      {post.data.summary && <p class="text-muted mt-4">{post.data.summary}</p>}
       <div class="mt-8">
         <Content />
       </div>
