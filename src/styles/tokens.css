@@ -1,0 +1,91 @@
+/*
+ * 设计变量 — 单一事实来源
+ * 规则：组件内禁止裸色值/裸字号，一律引用这里的 token。
+ */
+
+:root {
+  /* 品牌渐变（紫 → 粉 → 橙），仅用于装饰层 */
+  --grad-1: #7c3aed;
+  --grad-2: #ec4899;
+  --grad-3: #fb923c;
+
+  /* 间距刻度 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+
+  /* 字号 */
+  --fs-hero: clamp(3rem, 10vw, 7.5rem);
+  --fs-h2: clamp(1.75rem, 3vw, 2.5rem);
+  --fs-h3: 1.25rem;
+  --fs-body: 1rem;
+  --fs-sm: 0.875rem;
+  --fs-xs: 0.75rem;
+
+  /* 圆角 */
+  --radius-card: 20px;
+  --radius-sm: 12px;
+  --radius-pill: 999px;
+
+  /* 容器 */
+  --max-content: 1180px;
+  --gutter: 16px;
+
+  /* 动效 */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 180ms;
+  --dur-base: 420ms;
+  --dur-slow: 900ms;
+}
+
+/* 深色（默认） */
+:root,
+html[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-bg: #0a0a0f;
+  --color-surface: #131320;
+  --color-surface-glass: rgba(19, 19, 32, 0.55);
+  --color-border: rgba(255, 255, 255, 0.12);
+  --color-text: #f5f5fa;
+  --color-text-muted: #a1a1b5;
+  --color-text-subtle: #8b8ba3;
+  --color-accent: #c084fc;
+  --color-glow: rgba(192, 132, 252, 0.28);
+}
+
+/* 浅色 */
+html[data-theme='light'] {
+  color-scheme: light;
+
+  --color-bg: #f7f7fb;
+  --color-surface: #ffffff;
+  --color-surface-glass: rgba(255, 255, 255, 0.62);
+  --color-border: rgba(10, 10, 15, 0.14);
+  --color-text: #16161d;
+  --color-text-muted: #44445a;
+  --color-text-subtle: #5c5c72;
+  --color-accent: #6d28d9;
+  --color-glow: rgba(109, 40, 217, 0.14);
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 32px;
+  }
+}
+
+/* 减少动效 */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 1ms;
+    --dur-base: 1ms;
+    --dur-slow: 1ms;
+  }
+}

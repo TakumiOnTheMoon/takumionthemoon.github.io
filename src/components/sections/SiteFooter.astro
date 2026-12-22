@@ -1,0 +1,41 @@
+---
+import { site } from '@config/site';
+import { social } from '@config/social';
+import Icon from '@components/ui/Icon.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="container-content pb-12 pt-16">
+  <div
+    class="glass flex flex-col gap-6 rounded-card p-6 sm:flex-row sm:items-center sm:justify-between"
+  >
+    <div class="text-sm text-muted">
+      <p>
+        &copy; {year}
+        {site.profile.name} · Built with
+        <a href="https://astro.build" target="_blank" rel="noopener noreferrer">Astro</a>
+      </p>
+      {site.profile.location && <p class="mt-1 text-subtle">{site.profile.location}</p>}
+    </div>
+    <ul class="flex items-center gap-3">
+      {
+        social.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              aria-label={item.label}
+              title={item.label}
+              class="glass flex h-10 w-10 items-center justify-center rounded-pill text-text transition-colors hover:text-accent"
+              {...(item.href.startsWith('mailto:') || item.href.startsWith('/')
+                ? {}
+                : { target: '_blank', rel: 'noopener noreferrer' })}
+            >
+              <Icon name={item.icon} size={18} />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</footer>

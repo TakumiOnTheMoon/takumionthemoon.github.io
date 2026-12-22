@@ -1,0 +1,33 @@
+---
+/** 主/次按钮，可渲染为 a 或 button */
+interface Props {
+  href?: string;
+  variant?: 'primary' | 'ghost';
+  class?: string;
+  external?: boolean;
+}
+
+const { href, variant = 'primary', class: className = '', external = false } = Astro.props;
+const base =
+  'inline-flex items-center justify-center gap-2 rounded-pill px-5 py-3 text-sm font-semibold transition-colors';
+const primary =
+  'text-[color:#fff] bg-[linear-gradient(100deg,var(--grad-1),var(--grad-2)_50%,var(--grad-3))] hover:brightness-110';
+const ghost = 'border border-border text-text hover:border-accent';
+const cls = `${base} ${variant === 'primary' ? primary : ghost} ${className}`;
+---
+
+{
+  href ? (
+    <a
+      href={href}
+      class={cls}
+      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+    >
+      <slot />
+    </a>
+  ) : (
+    <button type="button" class={cls}>
+      <slot />
+    </button>
+  )
+}

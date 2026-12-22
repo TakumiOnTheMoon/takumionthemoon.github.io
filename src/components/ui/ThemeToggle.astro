@@ -1,0 +1,18 @@
+---
+import Icon from './Icon.astro';
+---
+
+<button
+  type="button"
+  id="theme-toggle"
+  class="glass flex h-10 w-10 items-center justify-center rounded-pill text-text transition-colors hover:text-accent"
+  aria-label="切换深浅色主题"
+  title="切换深浅色主题"
+>
+  <span data-theme-icon="light">
+    <Icon name="sun" size={18} />
+  </span>
+  <span data-theme-icon="dark" class="hidden">
+    <Icon name="moon" size={18} />
+  </span>
+</button>

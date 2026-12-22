@@ -1,0 +1,49 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SiteNav from '@components/sections/SiteNav.astro';
+import SiteFooter from '@components/sections/SiteFooter.astro';
+import Icon from '@components/ui/Icon.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  return posts
+    .filter((post) => !post.data.draft)
+    .map((post) => ({
+      params: { slug: post.id.replace(/\.(mdx|md)$/, '') },
+      props: { post },
+    }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const slug = post.id.replace(/\.(mdx|md)$/, '');
+const formatDate = (d: Date) =>
+  new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' }).format(d);
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.summary}
+  path={`/blog/${slug}/`}
+  type="article"
+>
+  <SiteNav />
+  <main id="main" class="container-content pb-16 pt-16">
+    <a href="/blog/" class="inline-flex items-center gap-1 text-sm text-muted hover:text-accent">
+      <Icon name="arrow-right" size={14} class="rotate-180" /> 返回博客
+    </a>
+
+    <article class="prose-content mx-auto mt-6">
+      <h1 class="text-3xl font-extrabold text-text">{post.data.title}</h1>
+      <p class="mt-2 text-sm text-subtle">
+        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+      </p>
+      {post.data.summary && <p class="mt-4 text-muted">{post.data.summary}</p>}
+      <div class="mt-8">
+        <Content />
+      </div>
+    </article>
+  </main>
+  <SiteFooter />
+</BaseLayout>

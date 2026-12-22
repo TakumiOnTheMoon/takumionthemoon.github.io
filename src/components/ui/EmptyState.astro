@@ -1,0 +1,19 @@
+---
+/** 空状态 */
+interface Props {
+  title: string;
+  description?: string;
+  class?: string;
+}
+
+const { title, description, class: className = '' } = Astro.props;
+---
+
+<div
+  class={`glass rounded-card flex flex-col items-start gap-2 p-6 text-left ${className}`}
+  role="status"
+>
+  <p class="text-base font-semibold text-text">{title}</p>
+  {description && <p class="text-sm text-muted">{description}</p>}
+  <slot />
+</div>

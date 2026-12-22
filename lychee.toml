@@ -1,0 +1,7 @@
+# 链接检查配置（lychee）
+max_retries = 2
+retry_wait_time = 2
+accept = ["200", "206", "429"]
+# 注意：不要排除 dist，它是链接检查的输入目录
+exclude_path = ["node_modules", ".astro"]
+

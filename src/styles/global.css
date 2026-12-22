@@ -1,0 +1,267 @@
+@import './tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family:
+      -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    font-size: var(--fs-body);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  img,
+  svg,
+  video {
+    display: block;
+    max-width: 100%;
+  }
+
+  a {
+    color: var(--color-accent);
+    text-underline-offset: 0.18em;
+  }
+
+  /* 正文中的链接在下划线之外仍可识别（满足 WCAG 1.4.1） */
+  p a,
+  li a:not([class]),
+  footer a {
+    text-decoration: underline;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: var(--grad-2);
+    color: #fff;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* 内容容器 */
+  .container-content {
+    width: 100%;
+    max-width: var(--max-content);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  /* Liquid Glass 面板 */
+  .glass {
+    background: var(--color-surface-glass);
+    border: 1px solid var(--color-border);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+  }
+
+  /* 渐变文字（带纯色回退） */
+  .gradient-text {
+    color: var(--color-accent);
+    background-image: linear-gradient(100deg, var(--grad-1), var(--grad-2) 45%, var(--grad-3));
+    background-clip: text;
+    -webkit-background-clip: text;
+  }
+
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    .gradient-text {
+      -webkit-text-fill-color: transparent;
+    }
+  }
+
+  /* 流动渐变（招牌效果） */
+  .gradient-flow {
+    background-size: 220% 100%;
+    animation: gradient-flow 14s ease-in-out infinite;
+  }
+
+  @keyframes gradient-flow {
+    0%,
+    100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+  }
+
+  /* 滚动入场 */
+  .reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity var(--dur-base) var(--ease-out),
+      transform var(--dur-base) var(--ease-out);
+  }
+
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* 卡片 hover 倾斜（由 JS 写入 --tilt-x / --tilt-y） */
+  .tilt {
+    transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition: transform var(--dur-fast) linear;
+  }
+
+  /* 光标光晕 */
+  .cursor-glow {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    background: radial-gradient(circle, var(--color-glow), transparent 65%);
+    transform: translate3d(-50%, -50%, 0);
+    opacity: 0;
+    transition: opacity var(--dur-base) var(--ease-out);
+    will-change: transform;
+  }
+
+  .cursor-glow.is-active {
+    opacity: 1;
+  }
+
+  /* avatarr story 渐变光环 */
+  .story-ring {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .story-ring::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    background: conic-gradient(
+      from 0deg,
+      var(--grad-1),
+      var(--grad-2),
+      var(--grad-3),
+      var(--grad-1)
+    );
+    z-index: -1;
+    animation: spin 12s linear infinite;
+    filter: blur(0.5px);
+  }
+
+  .story-ring::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    background: var(--color-bg);
+    z-index: -1;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* 图片加载失败兜底 */
+  .img-fallback {
+    background: linear-gradient(135deg, var(--grad-1), var(--grad-2), var(--grad-3));
+  }
+
+  /* 正文排版 */
+  .prose-content {
+    max-width: 68ch;
+  }
+
+  .prose-content h2 {
+    font-size: var(--fs-h2);
+    margin-top: var(--space-7);
+    line-height: 1.2;
+  }
+
+  .prose-content h3 {
+    font-size: var(--fs-h3);
+    margin-top: var(--space-6);
+  }
+
+  .prose-content p,
+  .prose-content ul,
+  .prose-content ol {
+    margin-block: var(--space-4);
+  }
+
+  .prose-content ul {
+    list-style: disc;
+    padding-left: 1.4em;
+  }
+
+  .prose-content ol {
+    list-style: decimal;
+    padding-left: 1.4em;
+  }
+
+  .prose-content code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.9em;
+    padding: 0.15em 0.4em;
+    border-radius: 6px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+  }
+
+  .prose-content pre {
+    padding: var(--space-4);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    overflow-x: auto;
+  }
+
+  .prose-content pre code {
+    border: 0;
+    padding: 0;
+    background: transparent;
+  }
+}

@@ -1,0 +1,40 @@
+---
+/**
+ * 响应式图片：必填 alt、懒加载、宽高、失败兜底
+ * 说明：纯静态站，先用原生 img + 现代格式（WebP/AVIF 由 public/ 提供或后续接入 astro:assets）
+ */
+interface Props {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  class?: string;
+  loading?: 'lazy' | 'eager';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  sizes?: string;
+}
+
+const {
+  src,
+  alt,
+  width,
+  height,
+  class: className = '',
+  loading = 'lazy',
+  fetchpriority = 'auto',
+  sizes,
+} = Astro.props;
+---
+
+<img
+  src={src}
+  alt={alt}
+  width={width}
+  height={height}
+  loading={loading}
+  decoding="async"
+  fetchpriority={fetchpriority}
+  sizes={sizes}
+  class={`img-fallback ${className}`}
+  onerror="this.classList.add('img-fallback-error'); this.style.visibility='hidden'"
+/>

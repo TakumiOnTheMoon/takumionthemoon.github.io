@@ -1,0 +1,85 @@
+---
+import '../styles/global.css';
+import { site } from '@config/site';
+import { buildSeo } from '@lib/seo';
+import StructuredData from '@components/StructuredData.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  path?: string;
+  image?: string;
+  type?: 'website' | 'article';
+}
+
+const { title, description, path, image, type } = Astro.props;
+const seo = buildSeo({ title, description, path, image, type });
+---
+
+<!doctype html>
+<html lang={site.lang} data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{seo.title}</title>
+    <meta name="description" content={seo.description} />
+    <link rel="canonical" href={seo.canonical} />
+    <meta name="theme-color" content={site.themeColor} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={site.title} href="/rss.xml" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content={seo.type} />
+    <meta property="og:title" content={seo.title} />
+    <meta property="og:description" content={seo.description} />
+    <meta property="og:url" content={seo.canonical} />
+    <meta property="og:image" content={seo.ogImage} />
+    <meta property="og:site_name" content={site.title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={seo.title} />
+    <meta name="twitter:description" content={seo.description} />
+    <meta name="twitter:image" content={seo.ogImage} />
+
+    <!-- 主题初始化：避免闪烁，内联在 head -->
+    <script is:inline>
+      (function () {
+        var KEY = 'theme';
+        var root = document.documentElement;
+        var saved = null;
+        try {
+          saved = localStorage.getItem(KEY);
+        } catch {
+          saved = null;
+        }
+        var initial =
+          saved || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        root.setAttribute('data-theme', initial);
+        document.addEventListener('click', function (e) {
+          var btn = e.target.closest && e.target.closest('#theme-toggle');
+          if (!btn) return;
+          var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+          root.setAttribute('data-theme', next);
+          var icons = document.querySelectorAll('[data-theme-icon]');
+          for (var i = 0; i < icons.length; i++) {
+            var el = icons[i];
+            el.classList.toggle('hidden', el.getAttribute('data-theme-icon') !== next);
+          }
+          try {
+            localStorage.setItem(KEY, next);
+          } catch {
+            /* storage unavailable */
+          }
+        });
+      })();
+    </script>
+  </head>
+  <body>
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-pill focus:bg-surface focus:px-4 focus:py-2 focus:text-text"
+      >跳到主要内容</a
+    >
+    <slot />
+    <StructuredData />
+  </body>
+</html>
