@@ -13,7 +13,7 @@ timezone: Asia/Shanghai
 
 # URL
 ## Set your site url here. For example, if you use GitHub Page, set url as 'https://username.github.io/project'
-url: https://imtakumi.github.io/
+url: https://takumionthemoon.github.io/
 permalink: :year/:month/:day/:title/
 permalink_defaults:
 pretty_urls:
@@ -105,5 +105,5 @@ theme: matery
 ## 日常无需本地执行 hexo deploy，保留此配置仅用于手动部署。
 deploy:
   type: git
-  repository: https://github.com/TakumiOnTheMoon/imTakumi.github.io.git
+  repository: https://github.com/TakumiOnTheMoon/takumionthemoon.github.io.git
   branch: main
