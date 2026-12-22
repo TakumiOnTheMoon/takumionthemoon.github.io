@@ -101,7 +101,9 @@ theme: matery
 
 # Deployment
 ## Docs: https://hexo.io/docs/one-command-deployment
+## 本仓库通过 .github/workflows/hexo.yml 自动构建并发布到 main 分支，
+## 日常无需本地执行 hexo deploy，保留此配置仅用于手动部署。
 deploy:
   type: git
-  repository: git@github.com:imTakumi/imTakumi.github.io.git
+  repository: https://github.com/TakumiOnTheMoon/imTakumi.github.io.git
   branch: main
