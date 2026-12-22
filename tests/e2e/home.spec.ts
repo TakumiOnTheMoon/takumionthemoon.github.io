@@ -22,17 +22,49 @@ test.describe('Home page', () => {
   };
 
   test('has no accessibility violations on home page (dark)', async ({ page }) => {
-    await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
     const results = await analyzeAfterMotion(page);
     expect(results.violations).toEqual([]);
   });
 
   test('has no accessibility violations on home page (light)', async ({ page }) => {
-    await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
+    await page.locator('#theme-toggle').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     const results = await analyzeAfterMotion(page);
     expect(results.violations).toEqual([]);
+  });
+
+  test('defaults to dark theme on first visit even when system prefers light', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  });
+
+  test('aurora background uses only transform animation and stops under reduced motion', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const style = await page.evaluate(() => {
+      const pseudo = getComputedStyle(document.body, '::before');
+      return {
+        animationName: pseudo.animationName,
+        backgroundImage: pseudo.backgroundImage,
+        position: pseudo.position,
+      };
+    });
+    expect(style.position).toBe('fixed');
+    expect(style.backgroundImage).toContain('radial-gradient');
+    expect(style.animationName).toBe('aurora-drift');
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.reload();
+    const reduced = await page.evaluate(
+      () => getComputedStyle(document.body, '::before').animationName,
+    );
+    expect(reduced).toBe('none');
   });
 
   test('navigates to projects list and detail', async ({ page }) => {

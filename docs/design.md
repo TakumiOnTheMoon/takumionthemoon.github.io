@@ -20,24 +20,43 @@
 --grad-2: #EC4899   /* 粉 */
 --grad-3: #FB923C   /* 橙 */
 
+深色（默认）：
 --bg:            #0A0A0F   /* 页面背景（近黑带紫调） */
+--bg-gradient:   none
 --surface:       #131320   /* 卡片底 */
 --surface-glass: rgba(19, 19, 32, 0.55)
 --border:        rgba(255, 255, 255, 0.12)
 --text:          #F5F5FA   /* 正文（对 --bg 对比 ≈ 16:1） */
 --text-muted:    #A1A1B5   /* 次要文字 */
---text-subtle:   #6E6E85
+--text-subtle:   #8B8BA3
 --accent:        #C084FC
+--aurora-1:      rgba(124, 58, 237, 0.42)   /* 极光光斑 1（紫） */
+--aurora-2:      rgba(236, 72, 153, 0.30)   /* 极光光斑 2（粉） */
+--aurora-3:      rgba(251, 146, 60, 0.22)   /* 极光光斑 3（橙） */
+--aurora-opacity: 1
 
-浅色模式（手动切换）：
---bg:            #F7F7FB
+浅色（手动切换）：
+--bg:            #F3EEFB
+--bg-gradient:   linear-gradient(160deg, #F6F1FD 0%, #F9F0F6 45%, #FDF3EA 100%)  /* 淡紫→淡粉→淡橙，不纯白 */
 --surface:       #FFFFFF
---surface-glass: rgba(255, 255, 255, 0.6)
---border:        rgba(10, 10, 15, 0.10)
+--surface-glass: rgba(255, 255, 255, 0.62)
+--border:        rgba(10, 10, 15, 0.14)
 --text:          #16161D
---text-muted:    #55556A
---accent:        #7C3AED
+--text-muted:    #44445A
+--text-subtle:   #5C5C72
+--accent:        #6D28D9
+--aurora-1:      rgba(124, 58, 237, 0.16)
+--aurora-2:      rgba(236, 72, 153, 0.14)
+--aurora-3:      rgba(251, 146, 60, 0.12)
+--aurora-opacity: 0.85
 ```
+
+**首次访问默认深色，不跟随系统**；用户手动切换后记住选择（`localStorage.theme`）。
+
+**极光背景（aurora）**：`body::before` 固定定位（`fixed; inset: -25%`）的大面积光斑，由 4 层低透明度
+`radial-gradient`（品牌色 `--aurora-1/2/3`）组成，缓慢漂移（`aurora-drift` 38s）。
+动画**只动 `transform`**（`translate3d` / `scale`）；`prefers-reduced-motion: reduce` 时静止；
+`prefers-reduced-transparency: reduce` 时降低不透明度。光斑放在内容之下（`z-index: -1`），让玻璃卡片有东西可折射。
 
 渐变只用于：标题文字渐变、头像光环、按钮/卡片的 hover 描边等**装饰层**。正文与链接一律用纯色 token，保证对比度。
 
@@ -67,6 +86,9 @@
 3. 全部动效在 `prefers-reduced-motion: reduce` 下关闭（CSS + JS 双重判断）
 4. 滚动动画逻辑拆到 `src/lib/motion.ts`，按需 `import()`，不阻塞首屏
 5. 若使用 GSAP，仅用于 Hero 标题序列且动态 `import()`；否则纯 CSS 实现
+6. **光标光晕**改为「移动即显示」：首次 `pointermove` 后淡入，指针离开窗口（`pointerleave`）或窗口失焦淡出；
+   仍然只在桌面端 `hover: hover` 且未开启减少动效时启用
+7. **极光背景**动画只动 `transform`，`prefers-reduced-motion` 下静止（见 §1.2）
 
 ### 1.6 图标
 

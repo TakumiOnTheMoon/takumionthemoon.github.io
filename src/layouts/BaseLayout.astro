@@ -51,18 +51,22 @@ const seo = buildSeo({ title, description, path, image, type });
         } catch {
           saved = null;
         }
-        var initial =
-          saved || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        // 默认深色：首次访问不跟随系统偏好，只使用用户手动选择过的值
+        var initial = saved === 'light' || saved === 'dark' ? saved : 'dark';
         root.setAttribute('data-theme', initial);
+        var icons = document.querySelectorAll('[data-theme-icon]');
+        for (var i = 0; i < icons.length; i++) {
+          var el = icons[i];
+          el.classList.toggle('hidden', el.getAttribute('data-theme-icon') !== initial);
+        }
         document.addEventListener('click', function (e) {
           var btn = e.target.closest && e.target.closest('#theme-toggle');
           if (!btn) return;
           var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
           root.setAttribute('data-theme', next);
-          var icons = document.querySelectorAll('[data-theme-icon]');
-          for (var i = 0; i < icons.length; i++) {
-            var el = icons[i];
-            el.classList.toggle('hidden', el.getAttribute('data-theme-icon') !== next);
+          for (var j = 0; j < icons.length; j++) {
+            var icon = icons[j];
+            icon.classList.toggle('hidden', icon.getAttribute('data-theme-icon') !== next);
           }
           try {
             localStorage.setItem(KEY, next);
