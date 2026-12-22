@@ -1,0 +1,236 @@
+# 设计文档 — takumionthemoon.github.io
+
+> 状态：**待确认**（阶段 2 / 6）
+> 最后更新：2026-12-22
+
+## 1. 视觉规范
+
+### 1.1 关键词与氛围
+
+- **深色为主**（默认 dark），紫 → 粉 → 橙 的流动渐变作为唯一高饱和度元素，其余大面积留暗
+- **Liquid Glass**：导航栏与卡片使用半透明 + `backdrop-filter: blur()` + 极细亮边（1px `rgba(255,255,255,.12)`）
+- **Bento Grid**：作品区用不规则便当盒网格，卡片尺寸按内容权重区分（大卡 2×2、中卡 2×1、小卡 1×1）
+- **Instagram 氛围**（不出现其 logo / 名称 / 图标）：头像 Story 式渐变光环、项目区可点开“故事”式详情、首屏超大标题
+- 整体气质：**炫酷但不噪**，一个招牌效果做足，其余克制
+
+### 1.2 色彩 Token（写入 `src/styles/tokens.css`）
+
+```
+--grad-1: #7C3AED   /* 紫 */
+--grad-2: #EC4899   /* 粉 */
+--grad-3: #FB923C   /* 橙 */
+
+--bg:            #0A0A0F   /* 页面背景（近黑带紫调） */
+--surface:       #131320   /* 卡片底 */
+--surface-glass: rgba(19, 19, 32, 0.55)
+--border:        rgba(255, 255, 255, 0.12)
+--text:          #F5F5FA   /* 正文（对 --bg 对比 ≈ 16:1） */
+--text-muted:    #A1A1B5   /* 次要文字 */
+--text-subtle:   #6E6E85
+--accent:        #C084FC
+
+浅色模式（手动切换）：
+--bg:            #F7F7FB
+--surface:       #FFFFFF
+--surface-glass: rgba(255, 255, 255, 0.6)
+--border:        rgba(10, 10, 15, 0.10)
+--text:          #16161D
+--text-muted:    #55556A
+--accent:        #7C3AED
+```
+
+渐变只用于：标题文字渐变、头像光环、按钮/卡片的 hover 描边等**装饰层**。正文与链接一律用纯色 token，保证对比度。
+
+### 1.3 字体与字号
+
+- 字体栈：系统 UI 字体优先（`-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif`），不加载网络字体（性能优先）
+- 首屏标题 `clamp(3rem, 10vw, 7.5rem)`，字重 800，字距 `-0.04em`
+
+| Token | 值 | 用途 |
+| --- | --- | --- |
+| `--fs-hero` | `clamp(3rem, 10vw, 7.5rem)` | 首屏标题 |
+| `--fs-h2` | `clamp(1.75rem, 3vw, 2.5rem)` | 区块标题 |
+| `--fs-h3` | `1.25rem` | 卡片标题 |
+| `--fs-body` | `1rem` | 正文 |
+| `--fs-sm` | `0.875rem` | 辅助信息 |
+
+### 1.4 间距与圆角
+
+- 间距刻度：`4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 / 96` px
+- 圆角：卡片 `--radius-card: 20px`，胶囊 `999px`，小元素 `12px`
+- 容器最大宽度 `1180px`；移动端左右留白 `16px`，桌面 `32px`
+
+### 1.5 动效原则
+
+1. **招牌效果只有一个**：首屏标题的渐变流动 + 光标流光（仅桌面端、`hover: hover` 设备）
+2. 其余是微交互：滚动入场、悬停倾斜（≤ 3deg）、卡片 hover 描边
+3. 全部动效在 `prefers-reduced-motion: reduce` 下关闭（CSS + JS 双重判断）
+4. 滚动动画逻辑拆到 `src/lib/motion.ts`，按需 `import()`，不阻塞首屏
+5. 若使用 GSAP，仅用于 Hero 标题序列且动态 `import()`；否则纯 CSS 实现
+
+### 1.6 图标
+
+- 内联 SVG（stroke 风格，24×24，`currentColor`），**不用 emoji**
+- 社交图标自托管 SVG，不引外部请求
+
+
+## 2. 首页视觉方案（关键）
+
+```
+┌───────────────────────────────────────────────────────────────┐
+│ [毛玻璃导航] TakumiOnTheMoon   Home  Projects  Blog  About  [主题] │
+│                                                               │
+│   ┌──────────── 首屏 Hero ───────────────────────┐              │
+│   │                                             │              │
+│   │   把 想 法 做 成 简 单 的 东 西    ← 超大标题   │              │
+│   │   （渐变流动文字：紫→粉→橙，逐字入场）          │              │
+│   │                                             │              │
+│   │   身份字符串 · 一句具体的话介绍自己在做什么     │              │
+│   │   ◉ 头像（Story 渐变光环，缓慢旋转）           │              │
+│   │   [查看项目]  [关于我]  ← 主/次按钮             │              │
+│   └─────────────────────────────────────────────┘              │
+│                                                               │
+│   ── 作品 Bento Grid（便当盒）──────────────────────            │
+│   ┌──────────────┬──────────┬───────────┐                     │
+│   │ 项目 A (2×2) │ 项目 B   │ 项目 C    │                     │
+│   │ 大图 + 摘要  │ (1×1)    │ (1×1)     │                     │
+│   │              ├──────────┴───────────┤                     │
+│   │              │ 项目 D (2×1)         │                     │
+│   └──────────────┴──────────────────────┘                     │
+│   卡片 hover：倾斜 + 渐变描边；点击展开“故事”详情层              │
+│                                                               │
+│   ── 关于摘要 ──  3 行简介 + 技能胶囊 + [了解更多]               │
+│   ── 文章 ──     最近 3 篇（无文章则空状态）                     │
+│   ── 页脚 ──     社交图标 + 版权 + RSS                          │
+└───────────────────────────────────────────────────────────────┘
+```
+
+要点：
+
+- 首屏**不是**居中大标题 + 三张卡片；而是左对齐超大标题 + 渐变流动文字 + 右侧头像光环的非对称布局
+- 项目卡点开为全屏“故事”层（`<dialog>`），展示项目详情；关闭按钮清晰、可键盘 ESC 关闭
+- 手机端：Hero 单列；Bento Grid 退化为单列或 2 列，卡片顺序按重要性排
+
+### 2.1 各页布局
+
+| 页面 | 布局要点 |
+| --- | --- |
+| `/` | Hero → Bento Grid 作品 → 关于摘要 → 文章 → 页脚 |
+| `/projects/[slug]/` | 标题 + 返回链接；左信息（角色/年份/技术栈/链接），右大图；正文 |
+| `/blog/` | 文章卡片流（封面 + 标题 + 日期 + 摘要）；空状态 |
+| `/blog/[slug]/` | 正文排版（`max-width: 68ch`）、标题层级、代码块 |
+| `/about/` | 头像光环 + 简介 + 技能 + 经历；缺内容占位 |
+| `/404/` | 大字 404 + “这里什么都没有” + 返回首页按钮 |
+
+
+
+
+## 3. 组件划分
+
+```
+src/
+├── components/
+│   ├── ui/                     # 通用、无业务语义
+│   │   ├── GlassPanel.astro    # 毛玻璃面板（导航/卡片复用）
+│   │   ├── GradientText.astro  # 渐变文字（含纯色回退）
+│   │   ├── Badge.astro         # 胶囊标签
+│   │   ├── Icon.astro          # 内联 SVG 图标
+│   │   ├── Picture.astro       # 响应式图片（WebP/AVIF + alt + 懒加载 + 失败兜底）
+│   │   ├── Button.astro        # 主/次按钮
+│   │   ├── EmptyState.astro    # 空状态
+│   │   └── ThemeToggle.astro   # 深浅色切换
+│   ├── sections/               # 页面区块，含业务语义
+│   │   ├── Hero.astro
+│   │   ├── ProjectBento.astro  # Bento Grid + 详情触发
+│   │   ├── ProjectDialog.astro # 项目详情 <dialog>
+│   │   ├── AboutSummary.astro
+│   │   ├── RecentPosts.astro
+│   │   ├── SiteNav.astro
+│   │   └── SiteFooter.astro
+│   └── StructuredData.astro    # JSON-LD
+├── layouts/
+│   ├── BaseLayout.astro        # <html>、meta、OG、主题初始化脚本
+│   └── PostLayout.astro
+├── pages/
+│   ├── index.astro
+│   ├── about.astro
+│   ├── 404.astro
+│   ├── blog/index.astro
+│   ├── blog/[...slug].astro
+│   └── projects/[slug].astro
+├── content/                    # Content Collections（projects / posts）
+│   └── config.ts
+├── config/                     # 个人信息、导航、社交链接
+│   ├── site.ts
+│   ├── nav.ts
+│   └── social.ts
+├── styles/
+│   ├── tokens.css
+│   └── global.css
+└── lib/
+    ├── motion.ts               # 滚动入场、光标光晕、倾斜
+    ├── github.ts               # 构建时拉取 GitHub 项目（失败兜底本地数据）
+    └── seo.ts                  # 标题/描述/OG 拼装
+```
+
+## 4. 技术选型及理由
+
+| 选择 | 理由 | 被否方案 |
+| --- | --- | --- |
+| **Astro 5**（静态输出） | 默认零 JS、内容集合内置、构建快，适合内容站 | Next.js（过重）、纯 HTML（难维护） |
+| **Tailwind CSS 4** | 与 Astro 官方集成；设计 token 映射到 `@theme` | CSS Modules（重复多） |
+| **原生 CSS 动画 + 按需 JS** | 性能预算紧；GSAP 仅用于 Hero 序列且动态 `import()` | 全量 GSAP / Framer Motion（体积大） |
+| **TypeScript + `astro check`** | 类型检查可作 CI 门禁 | 纯 JS（无门禁） |
+| **ESLint + Prettier** | 统一风格，CI 可拦截 | — |
+| **Vitest** | 单测工具函数（`github.ts` 兜底、`seo.ts`、motion 判定） | Jest（配置重） |
+| **Playwright** | E2E：首页、导航、主题切换、项目 dialog、404、移动视口 | Cypress |
+| **Lighthouse CI** | 性能预算门禁（≥ 90） | 手动跑 |
+| **lychee** | 链接检查（内部 + 外部缓存） | 手点 |
+| **Dependabot** | npm + GitHub Actions 自动更新 PR | Renovate |
+
+> 详细决策记录见 `docs/adr/`。
+
+## 5. 内容与配置分离
+
+- `src/config/site.ts`：姓名、身份、简介、邮箱、头像、OG 图、站点标题/描述/URL
+- `src/config/nav.ts`：导航项
+- `src/config/social.ts`：社交链接（空数组则不渲染）
+- `src/content/projects/*.mdx`：项目（frontmatter：title, summary, role, date, tags, links, cover, featured）
+- `src/content/posts/*.mdx`：文章（title, date, summary, cover, tags）
+- 组件只读这些数据，不写死文案。
+
+## 6. 目录结构（预期）
+
+```
+.
+├── .github/
+│   ├── workflows/ci.yml           # 质量门禁（PR 与 push）
+│   ├── workflows/deploy.yml       # source 分支：构建后推 main 产物
+│   ├── dependabot.yml
+│   └── PULL_REQUEST_TEMPLATE.md
+├── docs/
+│   ├── requirements.md
+│   ├── design.md
+│   ├── adr/
+│   ├── runbook.md
+│   ├── backlog.md
+│   └── placeholder-content.md     # 待补内容清单
+├── public/
+│   ├── favicon.svg / favicon.ico
+│   ├── og-image.png
+│   ├── robots.txt
+│   └── images/
+├── src/  （见 §3）
+├── tests/
+│   ├── unit/
+│   └── e2e/
+├── AGENTS.md
+├── CHANGELOG.md
+├── README.md
+├── astro.config.mjs
+└── package.json
+```
+
+## 7. 待确认的设计取舍
+
+见下方问题与 `docs/backlog.md`。
