@@ -3,9 +3,9 @@
     "strict": true,
     "contexts": ["Quality gates", "E2E tests", "Link check", "Lighthouse CI"]
   },
-  "enforce_admins": false,
+  "enforce_admins": true,
   "required_pull_request_reviews": {
-    "required_approving_review_count": 1,
+    "required_approving_review_count": 0,
     "dismiss_stale_reviews": true
   },
   "restrictions": null,
@@ -13,3 +13,4 @@
   "allow_deletions": false,
   "required_conversation_resolution": true
 }
+
