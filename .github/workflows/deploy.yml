@@ -1,47 +1,46 @@
-name: Build and Deploy Hexo
+name: Deploy to GitHub Pages
 
 on:
   push:
-    branches:
-      - source
+    branches: [source]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: "pages"
+  group: pages-deploy
   cancel-in-progress: false
 
 jobs:
-  build:
+  deploy:
+    name: Build and publish
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout source
+      - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: source
           fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
       - name: Build site
-        run: npx hexo clean && npx hexo generate
+        run: npm run build
 
-      - name: Deploy to main branch
+      - name: Publish to main branch
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: main
-          publish_dir: ./public
+          publish_dir: ./dist
           force_orphan: true
           user_name: github-actions[bot]
           user_email: 41898282+github-actions[bot]@users.noreply.github.com
-          commit_message: "Site updated: ${{ github.event.head_commit.message || 'manual deploy' }}"
+          commit_message: 'Deploy site: ${{ github.sha }}'
