@@ -5,21 +5,22 @@
 
 ## 1. 架构
 
-- **源码**：`source` 分支（Astro 项目）
-- **产物**：`main` 分支（`dist/`，由工作流推送）
-- **部署**：GitHub Pages，从 `main` 分支 `/ (root)` 部署（`Deploy from a branch`，`legacy` 构建）
+- **源码**：`main` 分支（Astro 项目，**默认分支**，唯一长期分支）
+- **部署**：GitHub Pages，`Build and deployment → Source: GitHub Actions`
+  （`actions/upload-pages-artifact` + `actions/deploy-pages`，不再使用构建产物分支）
 - **CI/CD**：
-  - `.github/workflows/ci.yml`：质量门禁（PR / push 到 `source`）
-  - `.github/workflows/deploy.yml`：push 到 `source` 后构建并推送 `main`
+  - `.github/workflows/ci.yml`：质量门禁（PR / push 到 `main`）
+  - `.github/workflows/deploy.yml`：push 到 `main` 后构建并部署到 Pages
+- 研发分支：`main` 之外只应有当前研发分支（及偶尔的大版本分支），合并/关闭后删除
 
 ## 2. 日常发布流程
 
-1. 从 `source` 切分支：`git checkout -b feat/xxx source`
+1. 从 `main` 切分支：`git checkout -b feat/xxx main`
 2. 小步提交（Conventional Commits）
-3. 推送并开 PR 到 `source`
+3. 推送并开 PR 到 `main`
 4. 等 CI 全绿（quality / e2e / links / lighthouse）
 5. 合并 PR
-6. `Deploy to GitHub Pages` 自动运行，构建并更新 `main`
+6. `Deploy to GitHub Pages` 自动运行，构建并部署
 7. GitHub Pages 约 1 分钟后生效
 
 ## 3. 回滚
@@ -27,33 +28,25 @@
 ### 3.1 回滚站点到上一次部署
 
 ```bash
-# 查看 main 最近的部署提交
+# 查看 main 最近的提交
 git fetch origin main
 git log origin/main --oneline -5
 
-# 把 main 重置到上一个正常的部署提交（保留历史用 revert，或直接强制）
-git push --force origin <上一版本提交>:main
+# 回滚代码改动（推荐，保留历史）
+git revert <commit-sha>
+git push origin main   # main 受保护：走 PR 或 admin 绕过
 ```
 
-更简单的办法：在 GitHub 仓库 **Actions → Deploy to GitHub Pages** 里找到上一个成功的 workflow run，点 **Re-run all jobs**（它会重新构建对应提交并推 `main`）。
+更简单的办法：在 GitHub 仓库 **Actions → Deploy to GitHub Pages** 里找到上一个成功的 workflow run 点
+**Re-run all jobs**（重新部署对应提交的构建产物）。
 
 ### 3.2 回滚这次重构（回到 Hexo 站点）
 
-旧站点源码在 tag `v1.0.0-hexo`：
-
-```bash
-git checkout -b revert/hexo v1.0.0-hexo
-# 或者把 source 重置到该 tag（会丢弃 Astro 改动，谨慎）
-```
-
-旧 Hexo 构建产物在工作流出现前的 `main` 历史里（2021-12-09 的提交）。需要时可以 checkout 对应提交并强制推 `main`。
+旧站点源码在 tag `v1.0.0-hexo`，可以 checkout 出来作为分支查看/回退。
 
 ### 3.3 回滚代码改动
 
-```bash
-git revert <commit-sha>
-git push origin source
-```
+见 3.1 的 `git revert`。
 
 ## 4. 常见故障
 
@@ -78,7 +71,7 @@ git push origin source
 
 ## 6. 分支保护（已配置）
 
-已在 GitHub 仓库为 `source` 分支启用保护：
+已在 GitHub 仓库为 `main` 分支启用保护：
 
 - Require a pull request before merging（`required_approving_review_count: 0`，单人维护无需他人审查）
 - Require status checks to pass：`Quality gates`、`E2E tests`、`Link check`、`Lighthouse CI`
@@ -87,26 +80,26 @@ git push origin source
 - Do not allow force pushes / deletions
 - **enforce_admins: true**（管理员同样受状态检查约束，不能用 admin 权限绕过）
 
-已合并的 PR 会触发 `Deploy to GitHub Pages`。**不要直接 push 到 `source`**（已被拒绝）。
+已合并的 PR 会触发 `Deploy to GitHub Pages`。**不要直接 push 到 `main`**（已被拒绝）。
 
 对应的 API 命令（需 admin 权限）：
 
 ```bash
 # 读取当前保护
-gh api repos/TakumiOnTheMoon/takumionthemoon.github.io/branches/source/protection
+gh api repos/TakumiOnTheMoon/takumionthemoon.github.io/branches/main/protection
 
 # 应用保护（JSON 见仓库 scripts/protect-branch.json，需先走 PR 合并该文件改动）
-gh api -X PUT repos/TakumiOnTheMoon/takumionthemoon.github.io/branches/source/protection \
+gh api -X PUT repos/TakumiOnTheMoon/takumionthemoon.github.io/branches/main/protection \
   --input scripts/protect-branch.json
 ```
 
 ### 更新 Dependabot PR 时
 
-Dependabot PR 的分支在 `source` 变化后会 `BEHIND`。用本地 rebase + force push：
+Dependabot PR 的分支在 `main` 变化后会 `BEHIND`。用本地 rebase + force push：
 
 ```bash
 git checkout -B dependabot/<name> origin/dependabot/<name>
-git rebase source
+git rebase main
 git push --force-with-lease origin dependabot/<name>
 ```
 

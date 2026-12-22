@@ -10,14 +10,16 @@
 
 ## 分支模型
 
-| 分支     | 用途                                                        |
-| -------- | ----------------------------------------------------------- |
-| `source` | **默认分支，源码**。日常开发、PR 都指向这里                 |
-| `main`   | 构建产物（`dist/`），由 Deploy 工作流自动推送，**禁止手改** |
+| 分支               | 用途                                                                       |
+| ------------------ | -------------------------------------------------------------------------- |
+| `main`             | **唯一长期分支，源码 + 默认分支**。日常开发、PR 都指向这里；合并后自动部署 |
+| `feat/*` 等        | 研发分支，验证通过后开 PR 合并进 `main`，合并后删除                        |
+| 大版本分支（偶尔） | 仅用于跨多个 PR 的大改造，完成后合并并删除                                 |
 
-- 开发新功能：从 `source` 切分支 → 小步 Conventional Commits 提交 → 开 PR 到 `source`
-- 合并到 `source` 后，`Deploy to GitHub Pages` 工作流会自动构建并推 `main`，GitHub Pages 从 `main` 部署
-- `source` 分支受保护：不允许 force push / 删除，PR 必须通过状态检查
+- 开发新功能：从 `main` 切分支 → 小步 Conventional Commits 提交 → 开 PR 到 `main`
+- 合并到 `main` 后，`Deploy to GitHub Pages` 工作流构建并用 `actions/deploy-pages` 部署到 GitHub Pages
+- `main` 分支受保护：不允许 force push / 删除，PR 必须通过状态检查
+- 已合并 / 已关闭的研发分支应及时删除（只保留 `main` 与当前研发分支）
 
 ## 常用命令
 
@@ -48,7 +50,7 @@ lychee --offline --no-progress --root-dir "$PWD/dist" "$PWD/dist"
 
 ## 质量门禁（CI 必须全绿才能合并）
 
-`.github/workflows/ci.yml` 在 PR / push 到 `source` 时运行：
+`.github/workflows/ci.yml` 在 PR / push 到 `main` 时运行：
 
 1. **quality**：format:check → lint → check → test（单测）→ build
 2. **e2e**：Playwright（桌面 + 手机）

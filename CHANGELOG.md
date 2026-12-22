@@ -2,6 +2,15 @@
 
 本项目遵循 [Conventional Commits](https://www.conventionalcommits.org/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [Unreleased]
+
+### Changed
+
+- **分支模型收敛为单一 `main`**：`main` 保存源码并作为默认分支；删除 `source` 分支
+- GitHub Pages 部署改为 **GitHub Actions**（`actions/upload-pages-artifact` + `actions/deploy-pages`），
+  不再把构建产物推到分支（见 ADR 0007）
+- CI 触发分支与分支保护规则从 `source` 迁移到 `main`
+
 ## [1.0.0] - 2026-12-22
 
 ### Added

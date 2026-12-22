@@ -45,7 +45,7 @@ Lighthouse 与链接检查见 [docs/runbook.md](docs/runbook.md) 和 [AGENTS.md]
 ```
 .
 ├── .github/
-│   ├── workflows/ci.yml            # 质量门禁（PR / push 到 source）
+│   ├── workflows/ci.yml            # 质量门禁（PR / push 到 main）
 │   ├── workflows/deploy.yml        # 构建并推送 main
 │   ├── dependabot.yml
 │   └── PULL_REQUEST_TEMPLATE.md
@@ -84,11 +84,11 @@ Lighthouse 与链接检查见 [docs/runbook.md](docs/runbook.md) 和 [AGENTS.md]
 
 ## 部署
 
-- `source` 分支：源码（**默认分支**）
-- `main` 分支：构建产物，由工作流自动推送，**不要手改**
-- Push 到 `source` 后，`.github/workflows/deploy.yml` 构建并推 `main`，GitHub Pages 从 `main` 部署
+- `main`：**唯一长期分支，源码 + 默认分支**；日常开发、PR 都指向它
+- 研发分支：验证通过后开 PR 合并进 `main`，合并后删除
+- Push 到 `main` 后，`.github/workflows/deploy.yml` 构建并用 `actions/deploy-pages` 部署到 GitHub Pages
 
-GitHub Pages 设置：**Settings → Pages → Deploy from a branch → `main` / `/ (root)`**（沿用原配置，未改动）。
+GitHub Pages 设置：**Settings → Pages → Build and deployment → Source: GitHub Actions**。
 
 更多细节见 [docs/runbook.md](docs/runbook.md)。
 

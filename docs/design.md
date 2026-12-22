@@ -201,7 +201,7 @@ src/
 .
 ├── .github/
 │   ├── workflows/ci.yml           # 质量门禁（PR 与 push）
-│   ├── workflows/deploy.yml       # source 分支：构建后推 main 产物
+│   ├── workflows/deploy.yml       # push 到 main：构建 + actions/deploy-pages
 │   ├── dependabot.yml
 │   └── PULL_REQUEST_TEMPLATE.md
 ├── docs/
