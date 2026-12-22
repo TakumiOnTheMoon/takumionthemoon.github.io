@@ -3,7 +3,7 @@ import { site } from '@config/site';
 import GradientText from '@components/ui/GradientText.astro';
 import Button from '@components/ui/Button.astro';
 import Picture from '@components/ui/Picture.astro';
-import Icon from '@components/ui/Icon.astro';
+import { GlassLinkButton } from '@components/islands/GlassLinkButton';
 
 /** 首屏标题：按阈值拆成两行，允许换行 */
 const headline = ['把想法做成', '简单的东西'];
@@ -35,9 +35,7 @@ const headline = ['把想法做成', '简单的东西'];
       <p class="text-muted mt-6 max-w-[46ch] text-lg">{site.profile.tagline}</p>
 
       <div class="mt-8 flex flex-wrap items-center gap-3">
-        <Button href="/projects/">
-          查看项目 <Icon name="arrow-right" size={16} />
-        </Button>
+        <GlassLinkButton href="/projects/" arrow client:idle>查看项目</GlassLinkButton>
         <Button href="/about/" variant="ghost">关于我</Button>
       </div>
     </div>

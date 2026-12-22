@@ -2,9 +2,15 @@
 import { nav } from '@config/nav';
 import ThemeToggle from '@components/ui/ThemeToggle.astro';
 import Icon from '@components/ui/Icon.astro';
+import { GlassNavGroup } from '@components/islands/GlassNavGroup';
 
 const current = Astro.url.pathname;
 const isActive = (href: string) => (href === '/' ? current === '/' : current.startsWith(href));
+const navItems = nav.map((item) => ({
+  label: item.label,
+  href: item.href,
+  active: isActive(item.href),
+}));
 ---
 
 <header class="max-w-content sticky top-3 z-40 mx-auto w-[calc(100%-2*var(--gutter))]">
@@ -13,23 +19,9 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
       <span class="gradient-text gradient-flow text-base">TakumiOnTheMoon</span>
     </a>
 
-    <ul class="hidden items-center gap-1 sm:flex">
-      {
-        nav.map((item) => (
-          <li>
-            <a
-              href={item.href}
-              class={`rounded-pill px-3 py-1.5 text-sm transition-colors ${
-                isActive(item.href) ? 'text-accent' : 'text-muted hover:text-text'
-              }`}
-              aria-current={isActive(item.href) ? 'page' : undefined}
-            >
-              {item.label}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
+    <div class="hidden items-center sm:flex">
+      <GlassNavGroup items={navItems} client:idle />
+    </div>
 
     <div class="flex items-center gap-2">
       <ThemeToggle />

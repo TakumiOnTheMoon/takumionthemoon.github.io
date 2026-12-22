@@ -141,6 +141,22 @@
       animation: none;
       opacity: 0.5;
     }
+
+    .glass {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      background: var(--color-surface);
+    }
+
+    /* liquid-glass 组件：隐藏 WebGL 画布，退回不透明的 CSS 外观 */
+    [data-glass-host] {
+      background: var(--color-surface) !important;
+      color: var(--color-text) !important;
+    }
+
+    [data-glass-host] canvas {
+      display: none !important;
+    }
   }
 }
 

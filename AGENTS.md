@@ -80,6 +80,19 @@ lychee --offline --no-progress --root-dir "$PWD/dist" "$PWD/dist"
 - 不添加第三方脚本 / 统计（需要先问）
 - 不放手机号、住址、内网地址、IP、密钥
 
+## 第三方源码（liquid-glass）
+
+`src/components/liquid-glass/` 是 [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass)
+通过 shadcn CLI 原样复制的组件（MIT，见该目录 `LICENSE`）。
+
+- **不要编辑**该目录下的文件；只通过 props / `className` / `--glass-tint` 自定义
+- 更新方式：`npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/<name>.json`（不要用 `@latest`），
+  引入时的上游 commit 记在 `src/components/liquid-glass/README.md`
+- 该目录**豁免** ESLint、Prettier，以及「禁止裸色值」规则（被安装的代码不能按我们的规范改写）
+- 我们自己的 React island 放在 `src/components/islands/`（如 `GlassNavGroup.tsx`、`GlassLinkButton.tsx`），
+  这些文件遵守上述全部规则
+- React 仅用于需要交互的玻璃组件；按 `client:idle` / `client:visible` 挂载，静态内容仍由 Astro 渲染
+
 ## 入口与结构
 
 - `src/pages/index.astro` — 首页（Hero → Bento → About → Posts）
