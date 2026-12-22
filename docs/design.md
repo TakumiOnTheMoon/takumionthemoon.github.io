@@ -20,24 +20,43 @@
 --grad-2: #EC4899   /* 粉 */
 --grad-3: #FB923C   /* 橙 */
 
+深色（默认）：
 --bg:            #0A0A0F   /* 页面背景（近黑带紫调） */
+--bg-gradient:   none
 --surface:       #131320   /* 卡片底 */
 --surface-glass: rgba(19, 19, 32, 0.55)
 --border:        rgba(255, 255, 255, 0.12)
 --text:          #F5F5FA   /* 正文（对 --bg 对比 ≈ 16:1） */
 --text-muted:    #A1A1B5   /* 次要文字 */
---text-subtle:   #6E6E85
+--text-subtle:   #8B8BA3
 --accent:        #C084FC
+--aurora-1:      rgba(124, 58, 237, 0.42)   /* 极光光斑 1（紫） */
+--aurora-2:      rgba(236, 72, 153, 0.30)   /* 极光光斑 2（粉） */
+--aurora-3:      rgba(251, 146, 60, 0.22)   /* 极光光斑 3（橙） */
+--aurora-opacity: 1
 
-浅色模式（手动切换）：
---bg:            #F7F7FB
+浅色（手动切换）：
+--bg:            #F3EEFB
+--bg-gradient:   linear-gradient(160deg, #F6F1FD 0%, #F9F0F6 45%, #FDF3EA 100%)  /* 淡紫→淡粉→淡橙，不纯白 */
 --surface:       #FFFFFF
---surface-glass: rgba(255, 255, 255, 0.6)
---border:        rgba(10, 10, 15, 0.10)
+--surface-glass: rgba(255, 255, 255, 0.62)
+--border:        rgba(10, 10, 15, 0.14)
 --text:          #16161D
---text-muted:    #55556A
---accent:        #7C3AED
+--text-muted:    #44445A
+--text-subtle:   #5C5C72
+--accent:        #6D28D9
+--aurora-1:      rgba(124, 58, 237, 0.16)
+--aurora-2:      rgba(236, 72, 153, 0.14)
+--aurora-3:      rgba(251, 146, 60, 0.12)
+--aurora-opacity: 0.85
 ```
+
+**首次访问默认深色，不跟随系统**；用户手动切换后记住选择（`localStorage.theme`）。
+
+**极光背景（aurora）**：`body::before` 固定定位（`fixed; inset: -25%`）的大面积光斑，由 4 层低透明度
+`radial-gradient`（品牌色 `--aurora-1/2/3`）组成，缓慢漂移（`aurora-drift` 38s）。
+动画**只动 `transform`**（`translate3d` / `scale`）；`prefers-reduced-motion: reduce` 时静止；
+`prefers-reduced-transparency: reduce` 时降低不透明度。光斑放在内容之下（`z-index: -1`），让玻璃卡片有东西可折射。
 
 渐变只用于：标题文字渐变、头像光环、按钮/卡片的 hover 描边等**装饰层**。正文与链接一律用纯色 token，保证对比度。
 
@@ -67,11 +86,34 @@
 3. 全部动效在 `prefers-reduced-motion: reduce` 下关闭（CSS + JS 双重判断）
 4. 滚动动画逻辑拆到 `src/lib/motion.ts`，按需 `import()`，不阻塞首屏
 5. 若使用 GSAP，仅用于 Hero 标题序列且动态 `import()`；否则纯 CSS 实现
+6. **光标光晕**改为「移动即显示」：首次 `pointermove` 后淡入，指针离开窗口（`pointerleave`）或窗口失焦淡出；
+   仍然只在桌面端 `hover: hover` 且未开启减少动效时启用
+7. **极光背景**动画只动 `transform`，`prefers-reduced-motion` 下静止（见 §1.2）
 
 ### 1.6 图标
 
 - 内联 SVG（stroke 风格，24×24，`currentColor`），**不用 emoji**
 - 社交图标自托管 SVG，不引外部请求
+
+### 1.7 Liquid Glass 组件（bilalgursen/liquid-glass）
+
+- 组件源码原样放在 `src/components/liquid-glass/`（MIT，引入时 commit 记在目录内 `README.md`），
+  **不修改**，只通过 props / `className` / `--glass-tint` 定制；该目录豁免 ESLint / Prettier / 裸色值规则
+- 使用位置：
+  - 桌面导航 → `GlassButtonGroup`（`material="tinted"` + token 颜色，随 `data-theme` 变化）
+  - Hero 主 CTA「查看项目」→ `GlassButton`（tinted + 品牌渐变底色）
+  - 作品 Bento 卡片 → `GlassCard`（clear 玻璃；背景在动，故 `live`）
+- React island 放在 `src/components/islands/`，按需挂载：
+  - 导航与主按钮 `client:idle`（SSR 已出 HTML，hydration 延后）
+  - 卡片 `client:visible`（滚动到才加载）
+- **`live`（每帧重绘）**：`prefers-reduced-motion: reduce` 下极光背景静止，我们同时关闭 `live`（省电）。
+  实测（headless Chromium / SwiftShader 软件 WebGL，无 GPU）：`live` 开 10 FPS、主线程 100% 占用；
+  `live` 关 60 FPS、主线程空闲。有 GPU 的真实设备未能在此环境验证（见 ADR 0006）。
+- **兜底**：
+  - 无 WebGL2 → 组件退回普通 CSS 外观（组件内置）
+  - `prefers-reduced-motion: reduce` → 组件自身减少动效；极光静止
+  - `prefers-reduced-transparency: reduce` → 我们隐藏玻璃画布、把 `.glass` 与 `[data-glass-host]` 设为不透明
+- 深色变体：`@custom-variant dark` 指向 `[data-theme='dark']`，让组件 CSS 兜底里的 `dark:` 类生效
 
 ## 2. 首页视觉方案（关键）
 
@@ -132,17 +174,21 @@ src/
 │   │   ├── Badge.astro         # 胶囊标签
 │   │   ├── Icon.astro          # 内联 SVG 图标
 │   │   ├── Picture.astro       # 响应式图片（WebP/AVIF + alt + 懒加载 + 失败兜底）
-│   │   ├── Button.astro        # 主/次按钮
+│   │   ├── Button.astro        # 主/次按钮（Astro；主 CTA 已换成玻璃按钮）
 │   │   ├── EmptyState.astro    # 空状态
 │   │   └── ThemeToggle.astro   # 深浅色切换
 │   ├── sections/               # 页面区块，含业务语义
 │   │   ├── Hero.astro
-│   │   ├── ProjectBento.astro  # Bento Grid + 详情触发
-│   │   ├── ProjectDialog.astro # 项目详情 <dialog>
+│   │   ├── ProjectBento.astro  # Bento Grid（卡片由 GlassProjectBento island 渲染）
 │   │   ├── AboutSummary.astro
 │   │   ├── RecentPosts.astro
 │   │   ├── SiteNav.astro
 │   │   └── SiteFooter.astro
+│   ├── islands/                # 我们自己的 React island（遵守全部项目规则）
+│   │   ├── GlassNavGroup.tsx   # 导航 GlassButtonGroup（client:idle）
+│   │   ├── GlassLinkButton.tsx # 主按钮 GlassButton（client:idle）
+│   │   └── GlassProjectBento.tsx # 项目卡片 GlassCard（client:visible，live）
+│   ├── liquid-glass/           # 第三方原样源码（bilalgursen/liquid-glass，豁免 lint/format）
 │   └── StructuredData.astro    # JSON-LD
 ├── layouts/
 │   ├── BaseLayout.astro        # <html>、meta、OG、主题初始化脚本
@@ -171,18 +217,19 @@ src/
 
 ## 4. 技术选型及理由
 
-| 选择                           | 理由                                                    | 被否方案                            |
-| ------------------------------ | ------------------------------------------------------- | ----------------------------------- |
-| **Astro 5**（静态输出）        | 默认零 JS、内容集合内置、构建快，适合内容站             | Next.js（过重）、纯 HTML（难维护）  |
-| **Tailwind CSS 4**             | 与 Astro 官方集成；设计 token 映射到 `@theme`           | CSS Modules（重复多）               |
-| **原生 CSS 动画 + 按需 JS**    | 性能预算紧；GSAP 仅用于 Hero 序列且动态 `import()`      | 全量 GSAP / Framer Motion（体积大） |
-| **TypeScript + `astro check`** | 类型检查可作 CI 门禁                                    | 纯 JS（无门禁）                     |
-| **ESLint + Prettier**          | 统一风格，CI 可拦截                                     | —                                   |
-| **Vitest**                     | 单测工具函数（`github.ts` 兜底、`seo.ts`、motion 判定） | Jest（配置重）                      |
-| **Playwright**                 | E2E：首页、导航、主题切换、项目 dialog、404、移动视口   | Cypress                             |
-| **Lighthouse CI**              | 性能预算门禁（≥ 90）                                    | 手动跑                              |
-| **lychee**                     | 链接检查（内部 + 外部缓存）                             | 手点                                |
-| **Dependabot**                 | npm + GitHub Actions 自动更新 PR                        | Renovate                            |
+| 选择                           | 理由                                                      | 被否方案                            |
+| ------------------------------ | --------------------------------------------------------- | ----------------------------------- |
+| **Astro 5**（静态输出）        | 默认零 JS、内容集合内置、构建快，适合内容站               | Next.js（过重）、纯 HTML（难维护）  |
+| **Tailwind CSS v4**            | `@tailwindcss/vite`；设计 token 通过 `@theme inline` 映射 | CSS Modules（重复多）               |
+| **React 19（仅 island）**      | liquid-glass 组件是 React 组件；只用于需要交互的玻璃控件  | 自写玻璃效果（库明确禁止）          |
+| **原生 CSS 动画 + 按需 JS**    | 性能预算紧；GSAP 仅用于 Hero 序列且动态 `import()`        | 全量 GSAP / Framer Motion（体积大） |
+| **TypeScript + `astro check`** | 类型检查可作 CI 门禁                                      | 纯 JS（无门禁）                     |
+| **ESLint + Prettier**          | 统一风格，CI 可拦截                                       | —                                   |
+| **Vitest**                     | 单测工具函数（`github.ts` 兜底、`seo.ts`、motion 判定）   | Jest（配置重）                      |
+| **Playwright**                 | E2E：首页、导航、主题切换、项目 dialog、404、移动视口     | Cypress                             |
+| **Lighthouse CI**              | 性能预算门禁（≥ 90）                                      | 手动跑                              |
+| **lychee**                     | 链接检查（内部 + 外部缓存）                               | 手点                                |
+| **Dependabot**                 | npm + GitHub Actions 自动更新 PR                          | Renovate                            |
 
 > 详细决策记录见 `docs/adr/`。
 

@@ -15,19 +15,19 @@ const formatDate = (d: Date) =>
 <section class="container-content pb-16" aria-labelledby="posts-heading">
   <div class="mb-6 flex items-end justify-between gap-4">
     <div class="reveal">
-      <p class="text-xs uppercase tracking-[0.2em] text-subtle">Writing</p>
-      <h2 id="posts-heading" class="mt-2 font-bold text-text" style="font-size: var(--fs-h2)">
+      <p class="text-subtle text-xs tracking-[0.2em] uppercase">Writing</p>
+      <h2 id="posts-heading" class="text-text mt-2 font-bold" style="font-size: var(--fs-h2)">
         最近写的
       </h2>
     </div>
-    <a href="/blog/" class="text-sm text-muted transition-colors hover:text-accent">
+    <a href="/blog/" class="text-muted hover:text-accent text-sm transition-colors">
       全部文章 <Icon name="arrow-up-right" size={14} class="inline" />
     </a>
   </div>
 
   {
     posts.length === 0 ? (
-      <div class="reveal glass rounded-card p-6 text-sm text-muted" role="status">
+      <div class="reveal glass rounded-card text-muted p-6 text-sm" role="status">
         还没有文章。这里会放一些做完项目之后的记录。
       </div>
     ) : (
@@ -36,13 +36,13 @@ const formatDate = (d: Date) =>
           <li class="reveal">
             <a
               href={`/blog/${slugOf(post)}/`}
-              class="glass flex items-center justify-between gap-4 rounded-card p-5 transition-colors hover:border-accent"
+              class="glass rounded-card hover:border-accent flex items-center justify-between gap-4 p-5 transition-colors"
             >
               <span>
-                <span class="block text-base font-semibold text-text">{post.data.title}</span>
-                <span class="mt-1 block text-sm text-muted">{post.data.summary}</span>
+                <span class="text-text block text-base font-semibold">{post.data.title}</span>
+                <span class="text-muted mt-1 block text-sm">{post.data.summary}</span>
               </span>
-              <time class="shrink-0 text-xs text-subtle" datetime={post.data.date.toISOString()}>
+              <time class="text-subtle shrink-0 text-xs" datetime={post.data.date.toISOString()}>
                 {formatDate(post.data.date)}
               </time>
             </a>

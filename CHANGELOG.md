@@ -4,12 +4,30 @@
 
 ## [Unreleased]
 
+### Added
+
+- 极光背景：`body::before` 上 3+ 层低透明度品牌色光斑，缓慢流动（只动 `transform`），`prefers-reduced-motion` 下静止
+- 浅色主题改为淡紫→淡粉→淡橙柔和渐变底（不再是纯白），同样叠加光斑
+- 接入 [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass)（MIT，原样源码 + 引入 commit 记录）：
+  - 桌面导航 → `GlassButtonGroup`
+  - Hero 主按钮「查看项目」→ `GlassButton`
+  - 作品 Bento 卡片 → `GlassCard`（`live`，并在 `prefers-reduced-motion` 下关闭 `live` 省电）
+- React 19 island（`src/components/islands/`）：导航/按钮 `client:idle`、卡片 `client:visible`
+- `prefers-reduced-transparency: reduce` 下的不透明兜底；无 WebGL2 时退回 CSS 外观
+- E2E 测试：玻璃工具栏可访问性、键盘方向键、无 WebGL2 回退、reduced-transparency 规则、默认深色、极光背景动效
+- ADR 0005（React 19 + Tailwind v4）、ADR 0006（liquid-glass 接入与测量）、ADR 0007（单一 `main` 分支模型）
+
 ### Changed
 
 - **分支模型收敛为单一 `main`**：`main` 保存源码并作为默认分支；删除 `source` 分支
 - GitHub Pages 部署改为 **GitHub Actions**（`actions/upload-pages-artifact` + `actions/deploy-pages`），
   不再把构建产物推到分支（见 ADR 0007）
 - CI 触发分支与分支保护规则从 `source` 迁移到 `main`
+- **首次访问默认深色**（不再跟随系统 `prefers-color-scheme`）；用户手动切换后仍记住选择
+- **光标光晕**改为「移动即显示」（`pointermove` 淡入，`pointerleave`/失焦淡出），此前需按下鼠标才显示
+- **Tailwind CSS 3 → v4**：改用 `@tailwindcss/vite`，移除 `@astrojs/tailwind` 与 `tailwind.config.mjs`；
+  设计变量仍在 `tokens.css`，通过 `global.css` 的 `@theme inline` 映射到工具类
+- 修复 `-webkit-backdrop-filter` / `backdrop-filter` 声明顺序（v4 构建会去掉不带前缀的那条）
 
 ## [1.0.0] - 2026-12-22
 

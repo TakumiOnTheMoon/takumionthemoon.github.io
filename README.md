@@ -1,6 +1,6 @@
 # TakumiOnTheMoon.github.io
 
-> 个人主页 + 作品集 + 博客。基于 [Astro 5](https://astro.build/) + [Tailwind CSS](https://tailwindcss.com/)，纯静态输出。
+> 个人主页 + 作品集 + 博客。基于 [Astro 5](https://astro.build/) + [Tailwind CSS v4](https://tailwindcss.com/) + React 19（仅 island），纯静态输出。
 
 线上地址：**https://takumionthemoon.github.io/**
 
@@ -53,8 +53,10 @@ Lighthouse 与链接检查见 [docs/runbook.md](docs/runbook.md) 和 [AGENTS.md]
 ├── public/                         # 静态资源（favicon、og-image、头像、robots.txt）
 ├── scripts/                        # 构建辅助脚本（生成 OG 图、分支保护配置）
 ├── src/
-│   ├── components/ui/              # 通用组件
-│   ├── components/sections/        # 页面区块
+│   ├── components/ui/              # 通用组件（Astro）
+│   ├── components/sections/        # 页面区块（Astro）
+│   ├── components/islands/         # 我们的 React island（导航/按钮/卡片玻璃组件）
+│   ├── components/liquid-glass/    # 第三方原样源码（bilalgursen/liquid-glass，MIT）
 │   ├── layouts/                    # 页面骨架
 │   ├── pages/                      # 路由
 │   ├── content/                    # projects / posts 内容集合

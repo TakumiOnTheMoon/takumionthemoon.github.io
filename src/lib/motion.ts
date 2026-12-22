@@ -42,7 +42,7 @@ export function initReveal(): void {
   elements.forEach((el) => observer.observe(el));
 }
 
-/** 光标光晕：跟随指针的柔和光斑 */
+/** 光标光晕：跟随指针的柔和光斑（首次移动即淡入，离开窗口淡出） */
 export function initCursorGlow(): void {
   if (prefersReducedMotion() || !isHoverDevice()) return;
 
@@ -55,9 +55,13 @@ export function initCursorGlow(): void {
   let lastX = 0;
   let lastY = 0;
 
+  const show = () => glow.classList.add('is-active');
+  const hide = () => glow.classList.remove('is-active');
+
   const move = (e: PointerEvent) => {
     lastX = e.clientX;
     lastY = e.clientY;
+    show();
     if (!raf) {
       raf = requestAnimationFrame(() => {
         glow.style.transform = `translate3d(${lastX}px, ${lastY}px, 0) translate(-50%, -50%)`;
@@ -67,8 +71,9 @@ export function initCursorGlow(): void {
   };
 
   window.addEventListener('pointermove', move, { passive: true });
-  document.addEventListener('pointerdown', () => glow.classList.add('is-active'));
-  window.addEventListener('blur', () => glow.classList.remove('is-active'));
+  // 指针离开窗口：淡出；重新进入由 pointermove 负责淡入
+  document.documentElement.addEventListener('pointerleave', hide);
+  window.addEventListener('blur', hide);
 }
 
 /** 悬停倾斜：给带 .tilt 的卡片加 3D 倾斜 */

@@ -33,6 +33,8 @@ export default [
       'playwright-report/**',
       'test-results/**',
       '.lighthouseci/**',
+      // 第三方原样源码（bilalgursen/liquid-glass），见 AGENTS.md「第三方源码」一节
+      'src/components/liquid-glass/**',
     ],
   },
   js.configs.recommended,

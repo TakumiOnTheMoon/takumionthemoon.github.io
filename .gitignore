@@ -11,7 +11,7 @@ dist/
 playwright-report/
 test-results/
 coverage/
-screenshots/
+/screenshots/
 
 # env & secrets
 .env

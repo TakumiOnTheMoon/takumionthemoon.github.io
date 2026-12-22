@@ -2,51 +2,43 @@
 import { nav } from '@config/nav';
 import ThemeToggle from '@components/ui/ThemeToggle.astro';
 import Icon from '@components/ui/Icon.astro';
+import { GlassNavGroup } from '@components/islands/GlassNavGroup';
 
 const current = Astro.url.pathname;
 const isActive = (href: string) => (href === '/' ? current === '/' : current.startsWith(href));
+const navItems = nav.map((item) => ({
+  label: item.label,
+  href: item.href,
+  active: isActive(item.href),
+}));
 ---
 
-<header class="sticky top-3 z-40 mx-auto w-[calc(100%-2*var(--gutter))] max-w-content">
-  <nav class="glass flex items-center justify-between rounded-pill px-4 py-2" aria-label="主导航">
-    <a href="/" class="flex items-center gap-2 text-sm font-bold text-text">
+<header class="max-w-content sticky top-3 z-40 mx-auto w-[calc(100%-2*var(--gutter))]">
+  <nav class="glass rounded-pill flex items-center justify-between px-4 py-2" aria-label="主导航">
+    <a href="/" class="text-text flex items-center gap-2 text-sm font-bold">
       <span class="gradient-text gradient-flow text-base">TakumiOnTheMoon</span>
     </a>
 
-    <ul class="hidden items-center gap-1 sm:flex">
-      {
-        nav.map((item) => (
-          <li>
-            <a
-              href={item.href}
-              class={`rounded-pill px-3 py-1.5 text-sm transition-colors ${
-                isActive(item.href) ? 'text-accent' : 'text-muted hover:text-text'
-              }`}
-              aria-current={isActive(item.href) ? 'page' : undefined}
-            >
-              {item.label}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
+    <div class="hidden items-center sm:flex">
+      <GlassNavGroup items={navItems} client:idle />
+    </div>
 
     <div class="flex items-center gap-2">
       <ThemeToggle />
       <details class="relative sm:hidden">
         <summary
-          class="glass flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-pill text-text"
+          class="glass rounded-pill text-text flex h-10 w-10 cursor-pointer list-none items-center justify-center"
           aria-label="打开菜单"
         >
           <Icon name="menu" size={18} />
         </summary>
-        <ul class="glass absolute right-0 top-12 z-50 flex w-40 flex-col gap-1 rounded-card p-2">
+        <ul class="glass rounded-card absolute top-12 right-0 z-50 flex w-40 flex-col gap-1 p-2">
           {
             nav.map((item) => (
               <li>
                 <a
                   href={item.href}
-                  class="block rounded-sm px-3 py-2 text-sm text-text hover:text-accent"
+                  class="text-text hover:text-accent block rounded-sm px-3 py-2 text-sm"
                 >
                   {item.label}
                 </a>
