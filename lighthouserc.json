@@ -3,7 +3,7 @@
   "ci": {
     "collect": {
       "staticDistDir": "./dist",
-      "numberOfRuns": 1,
+      "numberOfRuns": 3,
       "url": [
         "http://localhost/index.html",
         "http://localhost/projects/index.html",
