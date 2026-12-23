@@ -29,17 +29,29 @@ test.describe('Home page', () => {
   });
 
   test('has no accessibility violations on home page (light)', async ({ page }) => {
+    await page.addInitScript(() => {
+      try {
+        localStorage.setItem('theme', 'light');
+      } catch {
+        /* ignore */
+      }
+    });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    await page.locator('#theme-toggle').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     const results = await analyzeAfterMotion(page);
     expect(results.violations).toEqual([]);
   });
 
-  test('defaults to dark theme on first visit even when system prefers light', async ({ page }) => {
+  test('follows the system color scheme by default (auto), and reacts to changes', async ({
+    page,
+  }) => {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-theme-mode', 'auto');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+
+    await page.emulateMedia({ colorScheme: 'dark' });
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   });
 
@@ -69,14 +81,10 @@ test.describe('Home page', () => {
 
   test('navigates to projects list and detail', async ({ page }) => {
     await page.goto('/');
-    const navLink = page.getByRole('link', { name: '项目', exact: true }).first();
-    if (await navLink.isVisible()) {
-      await navLink.click();
-    } else {
-      // 移动端：打开折叠菜单
-      await page.locator('summary[aria-label="打开菜单"]').click();
-      await page.getByRole('link', { name: '项目', exact: true }).last().click();
-    }
+    await page
+      .getByRole('toolbar', { name: '主导航菜单' })
+      .getByRole('link', { name: '项目', exact: true })
+      .click();
     await expect(page).toHaveURL(/\/projects\/$/);
     await expect(page.getByRole('heading', { name: '项目', exact: true, level: 1 })).toBeVisible();
 
@@ -85,23 +93,46 @@ test.describe('Home page', () => {
     await expect(page).toHaveURL(/\/projects\/placeholder-project\/$/);
   });
 
-  test('theme toggle switches data-theme and persists', async ({ page }) => {
+  test('theme toggle cycles auto → light → dark and persists', async ({ page }) => {
     await page.goto('/');
-    const initial = await page.locator('html').getAttribute('data-theme');
-    await page.locator('#theme-toggle').click();
-    const toggled = await page.locator('html').getAttribute('data-theme');
-    expect(toggled).not.toBe(initial);
+    // 等 island hydration（点击由 React 处理）
+    await page.waitForFunction(
+      () => document.querySelectorAll('astro-island:not([ssr])').length > 0,
+    );
 
+    const html = page.locator('html');
+    await expect(html).toHaveAttribute('data-theme-mode', 'auto');
+    const systemDark = await page.evaluate(
+      () => window.matchMedia('(prefers-color-scheme: dark)').matches,
+    );
+    await expect(html).toHaveAttribute('data-theme', systemDark ? 'dark' : 'light');
+
+    await page.locator('#theme-toggle').click();
+    await expect(html).toHaveAttribute('data-theme-mode', 'light');
+    await expect(html).toHaveAttribute('data-theme', 'light');
+
+    await page.locator('#theme-toggle').click();
+    await expect(html).toHaveAttribute('data-theme-mode', 'dark');
+    await expect(html).toHaveAttribute('data-theme', 'dark');
+
+    await page.locator('#theme-toggle').click();
+    await expect(html).toHaveAttribute('data-theme-mode', 'auto');
+
+    // 手动选择会被记住（刷新后仍生效）
+    await page.locator('#theme-toggle').click(); // light
     await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', toggled ?? '');
+    await expect(page.locator('html')).toHaveAttribute('data-theme-mode', 'light');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   });
 
   test('theme toggle is keyboard accessible', async ({ page }) => {
     await page.goto('/');
+    await page.waitForFunction(
+      () => document.querySelectorAll('astro-island:not([ssr])').length > 0,
+    );
     await page.locator('#theme-toggle').focus();
     await page.keyboard.press('Enter');
-    const toggled = await page.locator('html').getAttribute('data-theme');
-    expect(toggled).toBeTruthy();
+    await expect(page.locator('html')).toHaveAttribute('data-theme-mode', 'light');
   });
 
   test('404 page is reachable', async ({ page }) => {
@@ -141,7 +172,10 @@ test.describe('Mobile layout', () => {
     if (testInfo.project.name !== 'mobile-chromium') test.skip();
     await page.goto('/');
     await expect(page.locator('h1')).toBeVisible();
-    await page.locator('summary[aria-label="打开菜单"]').click();
-    await expect(page.getByRole('link', { name: '项目', exact: true }).last()).toBeVisible();
+    // 移动端同样直接显示四个玻璃导航按钮（不再有折叠菜单）
+    const toolbar = page.getByRole('toolbar', { name: '主导航菜单' });
+    await expect(toolbar.getByRole('link', { name: '项目', exact: true })).toBeVisible();
+    await expect(toolbar.getByRole('link', { name: '关于', exact: true })).toBeVisible();
+    await expect(page.locator('#theme-toggle')).toBeVisible();
   });
 });

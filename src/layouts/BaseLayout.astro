@@ -40,40 +40,35 @@ const seo = buildSeo({ title, description, path, image, type });
     <meta name="twitter:description" content={seo.description} />
     <meta name="twitter:image" content={seo.ogImage} />
 
-    <!-- 主题初始化：避免闪烁，内联在 head -->
+    <!-- 主题初始化：避免闪烁，内联在 head
+         模式：auto（默认，跟随系统）/ light / dark，存在 localStorage.theme -->
     <script is:inline>
       (function () {
         var KEY = 'theme';
         var root = document.documentElement;
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
         var saved = null;
         try {
           saved = localStorage.getItem(KEY);
         } catch {
           saved = null;
         }
-        // 默认深色：首次访问不跟随系统偏好，只使用用户手动选择过的值
-        var initial = saved === 'light' || saved === 'dark' ? saved : 'dark';
-        root.setAttribute('data-theme', initial);
-        var icons = document.querySelectorAll('[data-theme-icon]');
-        for (var i = 0; i < icons.length; i++) {
-          var el = icons[i];
-          el.classList.toggle('hidden', el.getAttribute('data-theme-icon') !== initial);
+        var mode = saved === 'light' || saved === 'dark' || saved === 'auto' ? saved : 'auto';
+
+        function effective(m) {
+          return m === 'auto' ? (mq.matches ? 'dark' : 'light') : m;
         }
-        document.addEventListener('click', function (e) {
-          var btn = e.target.closest && e.target.closest('#theme-toggle');
-          if (!btn) return;
-          var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-          root.setAttribute('data-theme', next);
-          for (var j = 0; j < icons.length; j++) {
-            var icon = icons[j];
-            icon.classList.toggle('hidden', icon.getAttribute('data-theme-icon') !== next);
-          }
-          try {
-            localStorage.setItem(KEY, next);
-          } catch {
-            /* storage unavailable */
-          }
-        });
+        function apply(m) {
+          root.setAttribute('data-theme-mode', m);
+          root.setAttribute('data-theme', effective(m));
+        }
+        apply(mode);
+
+        // 跟随系统：系统主题变化时，若当前是 auto 就跟着切
+        var onChange = function () {
+          if ((root.getAttribute('data-theme-mode') || 'auto') === 'auto') apply('auto');
+        };
+        if (typeof mq.addEventListener === 'function') mq.addEventListener('change', onChange);
       })();
     </script>
   </head>

@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { GlassCard } from '@/components/liquid-glass/glass-card';
+import { useLiveGlass } from './useLiveGlass';
 
 export interface GlassProject {
   slug: string;
@@ -9,24 +9,6 @@ export interface GlassProject {
   summary: string;
   tags: string[];
   featured: boolean;
-}
-
-/**
- * 是否应开启 `live`（每帧重绘玻璃）：
- * 极光背景在动时才需要；`prefers-reduced-motion: reduce` 下极光静止，就不必每帧重绘（省电）。
- */
-function useLiveGlass(): boolean {
-  const [live, setLive] = useState(true);
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setLive(!mq.matches);
-    update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
-  }, []);
-
-  return live;
 }
 
 function ArrowUpRight() {

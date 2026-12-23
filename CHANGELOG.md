@@ -11,10 +11,14 @@
 - 接入 [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass)（MIT，原样源码 + 引入 commit 记录）：
   - 桌面导航 → `GlassButtonGroup`
   - Hero 主按钮「查看项目」→ `GlassButton`
-  - 作品 Bento 卡片 → `GlassCard`（`live`，并在 `prefers-reduced-motion` 下关闭 `live` 省电）
+  - 项目卡片 → `GlassCard`（首页 Bento + `/projects/` 列表页）
 - React 19 island（`src/components/islands/`）：导航/按钮 `client:idle`、卡片 `client:visible`
+- **`live` 自动关闭**：检测到软件 WebGL 渲染器（SwiftShader / llvmpipe / Software / Basic Render）
+  或 `prefers-reduced-motion: reduce` 时不每帧重绘（`src/lib/glass.ts` + `useLiveGlass.ts`，有单测）
 - `prefers-reduced-transparency: reduce` 下的不透明兜底；无 WebGL2 时退回 CSS 外观
-- E2E 测试：玻璃工具栏可访问性、键盘方向键、无 WebGL2 回退、reduced-transparency 规则、默认深色、极光背景动效
+- E2E 测试：玻璃工具栏可访问性、键盘方向键、无 WebGL2 回退、reduced-transparency 规则、默认深色、极光背景动效、
+  `/projects/` 玻璃卡片、手机端 CLS < 0.1
+- 单元测试：`src/lib/glass.ts`（渲染器识别 / `live` 判定）
 - ADR 0005（React 19 + Tailwind v4）、ADR 0006（liquid-glass 接入与测量）、ADR 0007（单一 `main` 分支模型）
 
 ### Changed
@@ -23,7 +27,10 @@
 - GitHub Pages 部署改为 **GitHub Actions**（`actions/upload-pages-artifact` + `actions/deploy-pages`），
   不再把构建产物推到分支（见 ADR 0007）
 - CI 触发分支与分支保护规则从 `source` 迁移到 `main`
-- **首次访问默认深色**（不再跟随系统 `prefers-color-scheme`）；用户手动切换后仍记住选择
+- **导航改版**：去掉外层毛玻璃底框与站点名 logo，只保留 4 个玻璃导航按钮（手机端同样直接显示，不再用折叠菜单）；
+  主题切换也改为玻璃按钮（`GlassButton`，40×40）
+- **主题默认跟随系统**（`auto`），可在「自动 / 浅色 / 深色」三档间手动循环切换，选择写入 `localStorage.theme`；
+  系统主题变化时（处于 auto）会自动跟随（`html[data-theme-mode]` 记录模式）
 - **光标光晕**改为「移动即显示」（`pointermove` 淡入，`pointerleave`/失焦淡出），此前需按下鼠标才显示
 - **Tailwind CSS 3 → v4**：改用 `@tailwindcss/vite`，移除 `@astrojs/tailwind` 与 `tailwind.config.mjs`；
   设计变量仍在 `tokens.css`，通过 `global.css` 的 `@theme inline` 映射到工具类

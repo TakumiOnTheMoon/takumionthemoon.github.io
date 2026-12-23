@@ -121,6 +121,10 @@ git push --force-with-lease origin dependabot/<name>
 | LCP                                             | ≤ 2.5s  |
 | CLS                                             | ≤ 0.1   |
 
+> 注：接入 liquid-glass（React 19 + 玻璃引擎）后，首页 JS 实测：HTML 直接引用 ≈80 KB（gzip）、
+> 含 island 水合 ≈147 KB（gzip）。这是引入该库的既定代价；是否把上面的 60 KB 预算上调到 160 KB 仍待确认。
+> Lighthouse 门槛未调整（仍 ≥ 90，当前 4 页 100）。
+
 ## 9. 内容更新
 
 - 改文案/身份/技能：`src/config/site.ts`

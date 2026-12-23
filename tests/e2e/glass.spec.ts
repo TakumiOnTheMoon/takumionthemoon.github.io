@@ -30,9 +30,7 @@ test.describe('Liquid glass islands', () => {
     expect(focusedText).toBe('项目');
   });
 
-  test('falls back to plain CSS look without WebGL2 (content still usable)', async ({
-    page,
-  }, testInfo) => {
+  test('falls back to plain CSS look without WebGL2 (content still usable)', async ({ page }) => {
     // 关掉 WebGL2，模拟不支持的环境
     await page.addInitScript(() => {
       const original = HTMLCanvasElement.prototype.getContext;
@@ -46,14 +44,9 @@ test.describe('Liquid glass islands', () => {
     await page.goto('/');
     // 主按钮仍在且可用
     await expect(page.getByRole('link', { name: '查看项目' })).toBeVisible();
-    // 导航仍可用：桌面看玻璃工具栏，手机看折叠菜单
-    if (testInfo.project.name === 'desktop-chromium') {
-      const toolbar = page.getByRole('toolbar', { name: '主导航菜单' });
-      await expect(toolbar.getByRole('link', { name: '项目' })).toBeVisible();
-    } else {
-      await page.locator('summary[aria-label="打开菜单"]').click();
-      await expect(page.getByRole('link', { name: '项目', exact: true }).last()).toBeVisible();
-    }
+    // 导航仍可用（桌面与手机都直接显示四个玻璃导航按钮）
+    const toolbar = page.getByRole('toolbar', { name: '主导航菜单' });
+    await expect(toolbar.getByRole('link', { name: '项目', exact: true })).toBeVisible();
   });
 
   test('ships opaque fallback CSS for prefers-reduced-transparency', async ({ page }) => {
@@ -83,5 +76,39 @@ test.describe('Liquid glass islands', () => {
     });
     expect(ruleText).toContain('backdrop-filter');
     expect(ruleText).toContain('canvas');
+  });
+
+  test('projects list page renders glass cards and links work', async ({ page }) => {
+    await page.goto('/projects/');
+    const card = page.locator('main a[href="/projects/placeholder-project/"]').first();
+    await expect(card).toBeVisible();
+    // 卡片是 GlassCard（data-glass-host），并且进入视口后会 hydrate
+    await expect(page.locator('main [data-glass-host]').first()).toBeAttached();
+    await card.click();
+    await expect(page).toHaveURL(/\/projects\/placeholder-project\/$/);
+  });
+
+  test('no significant layout shift on load and scroll (mobile)', async ({ page }, testInfo) => {
+    if (testInfo.project.name !== 'mobile-chromium') test.skip();
+    await page.addInitScript(() => {
+      const w = window as unknown as { __cls?: number };
+      w.__cls = 0;
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          const shift = entry as PerformanceEntry & { hadRecentInput?: boolean; value?: number };
+          if (!shift.hadRecentInput) w.__cls = (w.__cls ?? 0) + (shift.value ?? 0);
+        }
+      }).observe({ type: 'layout-shift', buffered: true } as PerformanceObserverInit);
+    });
+
+    await page.goto('/');
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => window.scrollTo(0, 900));
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(800);
+
+    const cls = await page.evaluate(() => (window as unknown as { __cls?: number }).__cls ?? 0);
+    expect(cls).toBeLessThan(0.1);
   });
 });
