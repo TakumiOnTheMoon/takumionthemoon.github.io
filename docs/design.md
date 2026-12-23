@@ -102,7 +102,8 @@
   **不修改**，只通过 props / `className` / `--glass-tint` 定制；该目录豁免 ESLint / Prettier / 裸色值规则
 - 使用位置：
   - 导航 → `GlassButtonGroup`（4 个导航按钮，`material="tinted"` + token 颜色，随 `data-theme` 变化；
-    导航**没有外层底框/logo**，只保留这四个玻璃按钮，手机端同样直接显示）
+    导航没有外层底框：左侧是纯文字站点名 `TakumiOnTheMoon`（渐变文字，手机端隐藏以免溢出），
+    右侧是这四个玻璃按钮 + 玻璃主题按钮）
   - 主题切换 → `GlassButton`（40×40 的图标按钮，「自动 / 浅色 / 深色」三档循环）
   - Hero 主 CTA「查看项目」→ `GlassButton`（tinted + 品牌渐变底色）
   - 项目卡片 → `GlassCard`（首页 Bento + `/projects/` 列表页；clear 玻璃）
@@ -125,7 +126,7 @@
 
 ```
 ┌───────────────────────────────────────────────────────────────┐
-│            Home  Projects  Blog  About  [主题]  ← 只有四个玻璃按钮 + 玻璃主题按钮 │
+│  TakumiOnTheMoon        Home  Projects  Blog  About  [主题]  ← 无底框；四玻璃按钮 + 玻璃主题按钮 │
 │                                                               │
 │   ┌──────────── 首屏 Hero ───────────────────────┐              │
 │   │                                             │              │

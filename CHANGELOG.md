@@ -32,8 +32,8 @@
 - GitHub Pages 部署改为 **GitHub Actions**（`actions/upload-pages-artifact` + `actions/deploy-pages`），
   不再把构建产物推到分支（见 ADR 0007）
 - CI 触发分支与分支保护规则从 `source` 迁移到 `main`
-- **导航改版**：去掉外层毛玻璃底框与站点名 logo，只保留 4 个玻璃导航按钮（手机端同样直接显示，不再用折叠菜单）；
-  主题切换也改为玻璃按钮（`GlassButton`，40×40）
+- **导航改版**：去掉外层毛玻璃底框；左侧保留纯文字站点名 `TakumiOnTheMoon`（渐变文字，无底框，手机端隐藏），
+  右侧是 4 个玻璃导航按钮（手机端同样直接显示，不再用折叠菜单）+ 玻璃主题按钮（`GlassButton`，40×40）
 - **主题默认跟随系统**（`auto`），可在「自动 / 浅色 / 深色」三档间手动循环切换，选择写入 `localStorage.theme`；
   系统主题变化时（处于 auto）会自动跟随（`html[data-theme-mode]` 记录模式）
 - **光标光晕**改为「移动即显示」（`pointermove` 淡入，`pointerleave`/失焦淡出），此前需按下鼠标才显示
