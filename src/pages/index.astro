@@ -27,16 +27,3 @@ const posts = (await getCollection('posts'))
   </main>
   <SiteFooter />
 </BaseLayout>
-
-<script>
-  // 动效在浏览器空闲时加载，避免占用首屏主线程（降低 TBT）
-  const loadMotion = () => {
-    import('@lib/motion').then(({ initMotion }) => initMotion());
-  };
-
-  if (typeof requestIdleCallback === 'function') {
-    requestIdleCallback(loadMotion, { timeout: 2000 });
-  } else {
-    setTimeout(loadMotion, 200);
-  }
-</script>
