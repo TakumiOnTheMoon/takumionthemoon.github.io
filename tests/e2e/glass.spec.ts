@@ -30,9 +30,7 @@ test.describe('Liquid glass islands', () => {
     expect(focusedText).toBe('项目');
   });
 
-  test('falls back to plain CSS look without WebGL2 (content still usable)', async ({
-    page,
-  }, testInfo) => {
+  test('falls back to plain CSS look without WebGL2 (content still usable)', async ({ page }) => {
     // 关掉 WebGL2，模拟不支持的环境
     await page.addInitScript(() => {
       const original = HTMLCanvasElement.prototype.getContext;
@@ -46,14 +44,9 @@ test.describe('Liquid glass islands', () => {
     await page.goto('/');
     // 主按钮仍在且可用
     await expect(page.getByRole('link', { name: '查看项目' })).toBeVisible();
-    // 导航仍可用：桌面看玻璃工具栏，手机看折叠菜单
-    if (testInfo.project.name === 'desktop-chromium') {
-      const toolbar = page.getByRole('toolbar', { name: '主导航菜单' });
-      await expect(toolbar.getByRole('link', { name: '项目' })).toBeVisible();
-    } else {
-      await page.locator('summary[aria-label="打开菜单"]').click();
-      await expect(page.getByRole('link', { name: '项目', exact: true }).last()).toBeVisible();
-    }
+    // 导航仍可用（桌面与手机都直接显示四个玻璃导航按钮）
+    const toolbar = page.getByRole('toolbar', { name: '主导航菜单' });
+    await expect(toolbar.getByRole('link', { name: '项目', exact: true })).toBeVisible();
   });
 
   test('ships opaque fallback CSS for prefers-reduced-transparency', async ({ page }) => {

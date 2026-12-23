@@ -51,7 +51,8 @@
 --aurora-opacity: 0.85
 ```
 
-**首次访问默认深色，不跟随系统**；用户手动切换后记住选择（`localStorage.theme`）。
+**主题默认跟随系统**（`auto`）；可在「自动 / 浅色 / 深色」之间手动切换，选择记在 `localStorage.theme`
+（`html[data-theme]` 为生效的 `light|dark`，`html[data-theme-mode]` 为 `auto|light|dark`）。
 
 **极光背景（aurora）**：`body::before` 固定定位（`fixed; inset: -25%`）的大面积光斑，由 4 层低透明度
 `radial-gradient`（品牌色 `--aurora-1/2/3`）组成，缓慢漂移（`aurora-drift` 38s）。
@@ -100,7 +101,9 @@
 - 组件源码原样放在 `src/components/liquid-glass/`（MIT，引入时 commit 记在目录内 `README.md`），
   **不修改**，只通过 props / `className` / `--glass-tint` 定制；该目录豁免 ESLint / Prettier / 裸色值规则
 - 使用位置：
-  - 桌面导航 → `GlassButtonGroup`（`material="tinted"` + token 颜色，随 `data-theme` 变化）
+  - 导航 → `GlassButtonGroup`（4 个导航按钮，`material="tinted"` + token 颜色，随 `data-theme` 变化；
+    导航**没有外层底框/logo**，只保留这四个玻璃按钮，手机端同样直接显示）
+  - 主题切换 → `GlassButton`（40×40 的图标按钮，「自动 / 浅色 / 深色」三档循环）
   - Hero 主 CTA「查看项目」→ `GlassButton`（tinted + 品牌渐变底色）
   - 项目卡片 → `GlassCard`（首页 Bento + `/projects/` 列表页；clear 玻璃）
 - React island 放在 `src/components/islands/`，按需挂载：
@@ -122,7 +125,7 @@
 
 ```
 ┌───────────────────────────────────────────────────────────────┐
-│ [毛玻璃导航] TakumiOnTheMoon   Home  Projects  Blog  About  [主题] │
+│            Home  Projects  Blog  About  [主题]  ← 只有四个玻璃按钮 + 玻璃主题按钮 │
 │                                                               │
 │   ┌──────────── 首屏 Hero ───────────────────────┐              │
 │   │                                             │              │
@@ -179,7 +182,6 @@ src/
 │   │   ├── Picture.astro       # 响应式图片（WebP/AVIF + alt + 懒加载 + 失败兜底）
 │   │   ├── Button.astro        # 主/次按钮（Astro；主 CTA 已换成玻璃按钮）
 │   │   ├── EmptyState.astro    # 空状态
-│   │   └── ThemeToggle.astro   # 深浅色切换
 │   ├── sections/               # 页面区块，含业务语义
 │   │   ├── Hero.astro
 │   │   ├── ProjectBento.astro  # Bento Grid（卡片由 GlassProjectBento island 渲染）
@@ -189,6 +191,7 @@ src/
 │   │   └── SiteFooter.astro
 │   ├── islands/                # 我们自己的 React island（遵守全部项目规则）
 │   │   ├── GlassNavGroup.tsx   # 导航 GlassButtonGroup（client:idle）
+│   │   ├── GlassThemeToggle.tsx # 主题切换 GlassButton（自动/浅色/深色，client:idle）
 │   │   ├── GlassLinkButton.tsx # 主按钮 GlassButton（client:idle）
 │   │   ├── GlassProjectBento.tsx # 首页项目卡片 GlassCard（client:visible，live）
 │   │   ├── GlassProjectList.tsx  # /projects/ 列表页卡片 GlassCard（client:visible，live）

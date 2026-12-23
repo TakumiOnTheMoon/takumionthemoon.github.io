@@ -27,7 +27,10 @@
 - GitHub Pages 部署改为 **GitHub Actions**（`actions/upload-pages-artifact` + `actions/deploy-pages`），
   不再把构建产物推到分支（见 ADR 0007）
 - CI 触发分支与分支保护规则从 `source` 迁移到 `main`
-- **首次访问默认深色**（不再跟随系统 `prefers-color-scheme`）；用户手动切换后仍记住选择
+- **导航改版**：去掉外层毛玻璃底框与站点名 logo，只保留 4 个玻璃导航按钮（手机端同样直接显示，不再用折叠菜单）；
+  主题切换也改为玻璃按钮（`GlassButton`，40×40）
+- **主题默认跟随系统**（`auto`），可在「自动 / 浅色 / 深色」三档间手动循环切换，选择写入 `localStorage.theme`；
+  系统主题变化时（处于 auto）会自动跟随（`html[data-theme-mode]` 记录模式）
 - **光标光晕**改为「移动即显示」（`pointermove` 淡入，`pointerleave`/失焦淡出），此前需按下鼠标才显示
 - **Tailwind CSS 3 → v4**：改用 `@tailwindcss/vite`，移除 `@astrojs/tailwind` 与 `tailwind.config.mjs`；
   设计变量仍在 `tokens.css`，通过 `global.css` 的 `@theme inline` 映射到工具类

@@ -11,8 +11,9 @@
 
 - 设计变量集中在 `src/styles/tokens.css`（CSS 自定义属性），同时通过 `global.css` 的 `@theme inline` 映射到 Tailwind v4 工具类
 - 组件内**禁止**裸色值/裸字号；需要新值先加到 tokens 再引用
-- 深浅色通过 `html[data-theme]` + `:root` 变量覆盖实现；默认深色（`data-theme="dark"`），首次访问不再跟随系统
-- 主题初始化脚本内联在 `<head>`（避免闪烁），只读取 `localStorage` 里用户手动切换过的值
+- 深浅色通过 `html[data-theme]` + `:root` 变量覆盖实现；默认 `auto`（跟随系统 `prefers-color-scheme`），
+  可手动切「自动 / 浅色 / 深色」，选择存 `localStorage.theme`
+- 主题初始化脚本内联在 `<head>`（避免闪烁），按同一规则设置 `data-theme` 与 `data-theme-mode`，并监听系统主题变化
 
 ## 理由
 

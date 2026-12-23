@@ -9,7 +9,7 @@
 - 深色为主的视觉：紫 → 粉 → 橙 的流动渐变、Liquid Glass 面板、Bento Grid 作品区
 - 首屏超大渐变标题（逐字入场）、头像 Story 渐变光环
 - 滚动入场、悬停倾斜、光标光晕（按需加载，尊重 `prefers-reduced-motion`）
-- 深浅色主题切换（默认深色）
+- 深浅色主题切换（默认跟随系统，可切「自动 / 浅色 / 深色」）
 - 内容与代码分离：改内容只动 `src/config/*` 与 `src/content/*`
 - SEO：Open Graph、Twitter Card、JSON-LD、sitemap、RSS、robots.txt
 - 质量门禁：类型检查、ESLint、Prettier、Vitest、Playwright、lychee、Lighthouse CI
