@@ -5,6 +5,7 @@ import SiteNav from '@components/sections/SiteNav.astro';
 import SiteFooter from '@components/sections/SiteFooter.astro';
 import Badge from '@components/ui/Badge.astro';
 import Icon from '@components/ui/Icon.astro';
+import { GlassPanel } from '@components/islands/GlassPanel';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -85,9 +86,9 @@ const formatDate = (d: Date) =>
         }
       </div>
 
-      <div class="prose-content glass rounded-card p-6">
+      <GlassPanel client:visible className="prose-content p-6">
         <Content />
-      </div>
+      </GlassPanel>
     </div>
   </main>
   <SiteFooter />

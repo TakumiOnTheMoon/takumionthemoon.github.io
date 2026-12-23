@@ -34,6 +34,13 @@
 - CI 触发分支与分支保护规则从 `source` 迁移到 `main`
 - **导航改版**：去掉外层毛玻璃底框；左侧保留纯文字站点名 `TakumiOnTheMoon`（渐变文字，无底框，手机端隐藏），
   右侧是 4 个玻璃导航按钮（手机端同样直接显示，不再用折叠菜单）+ 玻璃主题按钮（`GlassButton`，40×40）
+- **导航组单独居中**：桌面端 `GlassButtonGroup` 绝对居中于头部（与站点名 / 主题按钮的宽度无关）；
+  手机端整组固定在页面底部居中浮起（含 `safe-area`），站点名现在手机端也显示；body 底部留白避免遮挡页脚
+- **选中项加浮动玻璃高亮**：`aria-current="page"` 的导航项叠一层 `.nav-highlight`（半透明 + backdrop blur +
+  内描边 + 阴影，类似 iOS 分段控件）；深/浅色各有 token（`--color-nav-highlight*`、`--shadow-nav-highlight`）
+- **整站面板玻璃化**：新增 `GlassPanel`（封装 `GlassCard`，可包裹任意 Astro 内容）与 `GlassIconLinks`
+  （页脚社交图标玻璃按钮）；About 摘要、最近文章、页脚、空状态、`/about/`、`/blog/` 列表与正文、
+  `/projects/[slug]` 正文都从 CSS `.glass` 换成 liquid-glass；删除不再使用的 `ui/GlassPanel.astro`
 - **主题默认跟随系统**（`auto`），可在「自动 / 浅色 / 深色」三档间手动循环切换，选择写入 `localStorage.theme`；
   系统主题变化时（处于 auto）会自动跟随（`html[data-theme-mode]` 记录模式）
 - **光标光晕**改为「移动即显示」（`pointermove` 淡入，`pointerleave`/失焦淡出），此前需按下鼠标才显示

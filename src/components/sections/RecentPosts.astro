@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import Icon from '@components/ui/Icon.astro';
+import { GlassPanel } from '@components/islands/GlassPanel';
 
 interface Props {
   posts: CollectionEntry<'posts'>[];
@@ -27,25 +28,27 @@ const formatDate = (d: Date) =>
 
   {
     posts.length === 0 ? (
-      <div class="reveal glass rounded-card text-muted p-6 text-sm" role="status">
-        还没有文章。这里会放一些做完项目之后的记录。
-      </div>
+      <GlassPanel client:visible className="reveal p-6 text-sm" role="status">
+        <span class="text-muted">还没有文章。这里会放一些做完项目之后的记录。</span>
+      </GlassPanel>
     ) : (
       <ul class="grid gap-4">
         {posts.map((post) => (
           <li class="reveal">
-            <a
-              href={`/blog/${slugOf(post)}/`}
-              class="glass rounded-card hover:border-accent flex items-center justify-between gap-4 p-5 transition-colors"
-            >
-              <span>
-                <span class="text-text block text-base font-semibold">{post.data.title}</span>
-                <span class="text-muted mt-1 block text-sm">{post.data.summary}</span>
-              </span>
-              <time class="text-subtle shrink-0 text-xs" datetime={post.data.date.toISOString()}>
-                {formatDate(post.data.date)}
-              </time>
-            </a>
+            <GlassPanel client:visible>
+              <a
+                href={`/blog/${slugOf(post)}/`}
+                class="flex items-center justify-between gap-4 p-5 no-underline"
+              >
+                <span>
+                  <span class="text-text block text-base font-semibold">{post.data.title}</span>
+                  <span class="text-muted mt-1 block text-sm">{post.data.summary}</span>
+                </span>
+                <time class="text-subtle shrink-0 text-xs" datetime={post.data.date.toISOString()}>
+                  {formatDate(post.data.date)}
+                </time>
+              </a>
+            </GlassPanel>
           </li>
         ))}
       </ul>

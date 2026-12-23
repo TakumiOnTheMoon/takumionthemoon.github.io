@@ -1,11 +1,12 @@
 ---
 import { site } from '@config/site';
 import Badge from '@components/ui/Badge.astro';
-import Button from '@components/ui/Button.astro';
+import { GlassPanel } from '@components/islands/GlassPanel';
+import { GlassLinkButton } from '@components/islands/GlassLinkButton';
 ---
 
 <section class="container-content pb-16" aria-labelledby="about-heading">
-  <div class="reveal glass rounded-card grid gap-8 p-6 sm:grid-cols-[1.4fr_.6fr] sm:p-8">
+  <GlassPanel client:visible className="reveal grid gap-8 p-6 sm:grid-cols-[1.4fr_.6fr] sm:p-8">
     <div>
       <p class="text-subtle text-xs tracking-[0.2em] uppercase">About</p>
       <h2 id="about-heading" class="text-text mt-2 font-bold" style="font-size: var(--fs-h2)">
@@ -13,7 +14,7 @@ import Button from '@components/ui/Button.astro';
       </h2>
       <p class="text-muted mt-4 max-w-[52ch]">{site.profile.bio}</p>
       <div class="mt-6">
-        <Button href="/about/" variant="ghost">了解更多</Button>
+        <GlassLinkButton href="/about/" tone="plain" client:idle>了解更多</GlassLinkButton>
       </div>
     </div>
     <div>
@@ -28,5 +29,5 @@ import Button from '@components/ui/Button.astro';
         }
       </ul>
     </div>
-  </div>
+  </GlassPanel>
 </section>

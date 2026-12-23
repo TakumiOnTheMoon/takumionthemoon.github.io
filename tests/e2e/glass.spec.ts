@@ -111,4 +111,60 @@ test.describe('Liquid glass islands', () => {
     const cls = await page.evaluate(() => (window as unknown as { __cls?: number }).__cls ?? 0);
     expect(cls).toBeLessThan(0.1);
   });
+
+  test('active nav item has its own floating glass highlight', async ({ page }) => {
+    await page.goto('/');
+    const active = page.locator('[role="toolbar"] a[aria-current="page"]');
+    await expect(active).toHaveCount(1);
+    await expect(active).toHaveClass(/nav-highlight/);
+    const style = await active.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return {
+        bg: cs.backgroundColor,
+        backdrop: cs.backdropFilter || cs.getPropertyValue('-webkit-backdrop-filter'),
+      };
+    });
+    expect(style.bg).not.toBe('rgba(0, 0, 0, 0)');
+    expect(style.backdrop).toContain('blur');
+  });
+
+  test('nav group is centred on desktop and floats at the bottom on mobile', async ({
+    page,
+  }, testInfo) => {
+    await page.goto('/');
+    const box = await page.evaluate(() => {
+      const toolbar = document.querySelector('[role="toolbar"]');
+      if (!toolbar) return null;
+      const rect = toolbar.getBoundingClientRect();
+      let positioned: { position: string; rect: DOMRect } | null = null;
+      let node: Element | null = toolbar;
+      while (node) {
+        const position = getComputedStyle(node).position;
+        if (position === 'fixed' || position === 'absolute') {
+          positioned = { position, rect: node.getBoundingClientRect() };
+          break;
+        }
+        node = node.parentElement;
+      }
+      return {
+        centerX: rect.left + rect.width / 2,
+        bottom: rect.bottom,
+        innerWidth: window.innerWidth,
+        innerHeight: window.innerHeight,
+        positioned,
+      };
+    });
+    expect(box).not.toBeNull();
+    if (!box) return;
+    // 居中
+    expect(Math.abs(box.centerX - box.innerWidth / 2)).toBeLessThan(3);
+
+    if (testInfo.project.name === 'mobile-chromium') {
+      expect(box.positioned?.position).toBe('fixed');
+      // 浮在视口底部附近
+      expect(box.innerHeight - box.bottom).toBeLessThan(60);
+    } else {
+      expect(box.positioned?.position).toBe('absolute');
+    }
+  });
 });

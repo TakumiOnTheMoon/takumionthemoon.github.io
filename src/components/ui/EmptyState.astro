@@ -1,4 +1,6 @@
 ---
+import { GlassPanel } from '@components/islands/GlassPanel';
+
 /** 空状态 */
 interface Props {
   title: string;
@@ -9,11 +11,12 @@ interface Props {
 const { title, description, class: className = '' } = Astro.props;
 ---
 
-<div
-  class={`glass rounded-card flex flex-col items-start gap-2 p-6 text-left ${className}`}
+<GlassPanel
+  client:visible
+  className={`flex flex-col items-start gap-2 p-6 text-left ${className}`}
   role="status"
 >
   <p class="text-text text-base font-semibold">{title}</p>
   {description && <p class="text-muted text-sm">{description}</p>}
   <slot />
-</div>
+</GlassPanel>
