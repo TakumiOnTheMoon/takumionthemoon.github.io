@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **动效脚本只在首页加载**，导致其他页面缺少光标光晕、且 `.reveal` 元素（`/about/`、`/projects/`、`/blog/`）
+  停在 `opacity: 0` 内容不可见；现在动效初始化移入 `BaseLayout`，所有页面统一（仍按空闲时机加载，不占首屏）
+
 ### Added
 
 - 极光背景：`body::before` 上 3+ 层低透明度品牌色光斑，缓慢流动（只动 `transform`），`prefers-reduced-motion` 下静止

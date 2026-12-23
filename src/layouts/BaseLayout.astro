@@ -80,5 +80,19 @@ const seo = buildSeo({ title, description, path, image, type });
     >
     <slot />
     <StructuredData />
+
+    <script>
+      // 站点动效（光标光晕 / 滚动入场 / 悬停倾斜）：所有页面共用。
+      // 在浏览器空闲时按需加载，避免占用首屏主线程（降低 TBT）。
+      const loadMotion = () => {
+        import('@lib/motion').then(({ initMotion }) => initMotion());
+      };
+
+      if (typeof requestIdleCallback === 'function') {
+        requestIdleCallback(loadMotion, { timeout: 2000 });
+      } else {
+        setTimeout(loadMotion, 200);
+      }
+    </script>
   </body>
 </html>
