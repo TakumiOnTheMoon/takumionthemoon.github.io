@@ -13,8 +13,16 @@ const navItems = nav.map((item) => ({
 ---
 
 <header class="max-w-content sticky top-3 z-40 mx-auto w-[calc(100%-2*var(--gutter))]">
-  <nav class="flex items-center justify-center gap-2" aria-label="主导航">
-    <GlassNavGroup items={navItems} client:idle />
-    <GlassThemeToggle client:idle />
+  <nav class="flex items-center justify-center gap-2 sm:justify-between" aria-label="主导航">
+    <a
+      href="/"
+      class="text-text hidden items-center text-base font-bold no-underline sm:inline-flex"
+    >
+      <span class="gradient-text gradient-flow">TakumiOnTheMoon</span>
+    </a>
+    <div class="flex items-center gap-2">
+      <GlassNavGroup items={navItems} client:idle />
+      <GlassThemeToggle client:idle />
+    </div>
   </nav>
 </header>
