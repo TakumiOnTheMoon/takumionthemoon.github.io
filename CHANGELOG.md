@@ -11,10 +11,14 @@
 - 接入 [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass)（MIT，原样源码 + 引入 commit 记录）：
   - 桌面导航 → `GlassButtonGroup`
   - Hero 主按钮「查看项目」→ `GlassButton`
-  - 作品 Bento 卡片 → `GlassCard`（`live`，并在 `prefers-reduced-motion` 下关闭 `live` 省电）
+  - 项目卡片 → `GlassCard`（首页 Bento + `/projects/` 列表页）
 - React 19 island（`src/components/islands/`）：导航/按钮 `client:idle`、卡片 `client:visible`
+- **`live` 自动关闭**：检测到软件 WebGL 渲染器（SwiftShader / llvmpipe / Software / Basic Render）
+  或 `prefers-reduced-motion: reduce` 时不每帧重绘（`src/lib/glass.ts` + `useLiveGlass.ts`，有单测）
 - `prefers-reduced-transparency: reduce` 下的不透明兜底；无 WebGL2 时退回 CSS 外观
-- E2E 测试：玻璃工具栏可访问性、键盘方向键、无 WebGL2 回退、reduced-transparency 规则、默认深色、极光背景动效
+- E2E 测试：玻璃工具栏可访问性、键盘方向键、无 WebGL2 回退、reduced-transparency 规则、默认深色、极光背景动效、
+  `/projects/` 玻璃卡片、手机端 CLS < 0.1
+- 单元测试：`src/lib/glass.ts`（渲染器识别 / `live` 判定）
 - ADR 0005（React 19 + Tailwind v4）、ADR 0006（liquid-glass 接入与测量）、ADR 0007（单一 `main` 分支模型）
 
 ### Changed

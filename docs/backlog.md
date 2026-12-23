@@ -38,8 +38,8 @@
 
 ## Liquid Glass / 性能
 
-- [ ] `GlassCard` 的 `live` 在低端 / 无 GPU 设备上代价很大（SwiftShader 实测 10 FPS、100% 主线程）：
-      考虑按设备能力关闭 `live`（例如 `navigator.hardwareConcurrency` 或跑一小段帧率探测后再决定）
+- [x] `GlassCard` 的 `live` 在低端 / 无 GPU 设备上代价很大：已按设备能力关闭（软件 WebGL 渲染器检测 +
+      `prefers-reduced-motion`，见 `src/lib/glass.ts` / `useLiveGlass.ts`）
 - [ ] 考虑把导航与主按钮合并成一个 island，减少一次 `hydrateRoot`
-- [ ] 评估改用 `client:visible` / 更晚的 `client:idle` 进一步降低首屏 hydration 成本（首页 JS gzip 目前 ≈130KB）
+- [ ] 评估改用 `client:visible` / 更晚的 `client:idle` 进一步降低首屏 hydration 成本（首页 JS gzip ≈80 KB 初始 / ≈147 KB 水合后）
 - [ ] `@ui-sdk/*` 目前是 beta；跟进上游稳定版并更新 `src/components/liquid-glass/`（记录新 commit）

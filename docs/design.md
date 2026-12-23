@@ -102,13 +102,16 @@
 - 使用位置：
   - 桌面导航 → `GlassButtonGroup`（`material="tinted"` + token 颜色，随 `data-theme` 变化）
   - Hero 主 CTA「查看项目」→ `GlassButton`（tinted + 品牌渐变底色）
-  - 作品 Bento 卡片 → `GlassCard`（clear 玻璃；背景在动，故 `live`）
+  - 项目卡片 → `GlassCard`（首页 Bento + `/projects/` 列表页；clear 玻璃）
 - React island 放在 `src/components/islands/`，按需挂载：
   - 导航与主按钮 `client:idle`（SSR 已出 HTML，hydration 延后）
   - 卡片 `client:visible`（滚动到才加载）
-- **`live`（每帧重绘）**：`prefers-reduced-motion: reduce` 下极光背景静止，我们同时关闭 `live`（省电）。
-  实测（headless Chromium / SwiftShader 软件 WebGL，无 GPU）：`live` 开 10 FPS、主线程 100% 占用；
-  `live` 关 60 FPS、主线程空闲。有 GPU 的真实设备未能在此环境验证（见 ADR 0006）。
+- **`live`（每帧重绘）** 由 `useLiveGlass` 决定（纯函数 `src/lib/glass.ts`，有单测）：
+  - `prefers-reduced-motion: reduce` → 关（极光此时静止）
+  - 检测到**软件 WebGL 渲染**（SwiftShader / llvmpipe / Software / Basic Render）→ 关（软件下每帧重绘会占满主线程）
+  - 默认 false，hydration 后再按条件打开
+    实测（headless Chromium / SwiftShader，无 GPU）：`live` 开 10 FPS、主线程 ≈100%；`live` 关 60 FPS、
+    主线程空闲。有 GPU 的真实设备未能在此环境验证（见 ADR 0006）。
 - **兜底**：
   - 无 WebGL2 → 组件退回普通 CSS 外观（组件内置）
   - `prefers-reduced-motion: reduce` → 组件自身减少动效；极光静止
@@ -187,7 +190,9 @@ src/
 │   ├── islands/                # 我们自己的 React island（遵守全部项目规则）
 │   │   ├── GlassNavGroup.tsx   # 导航 GlassButtonGroup（client:idle）
 │   │   ├── GlassLinkButton.tsx # 主按钮 GlassButton（client:idle）
-│   │   └── GlassProjectBento.tsx # 项目卡片 GlassCard（client:visible，live）
+│   │   ├── GlassProjectBento.tsx # 首页项目卡片 GlassCard（client:visible，live）
+│   │   ├── GlassProjectList.tsx  # /projects/ 列表页卡片 GlassCard（client:visible，live）
+│   │   └── useLiveGlass.ts     # `live` 开关（reduced-motion / 软件渲染检测）
 │   ├── liquid-glass/           # 第三方原样源码（bilalgursen/liquid-glass，豁免 lint/format）
 │   └── StructuredData.astro    # JSON-LD
 ├── layouts/

@@ -13,7 +13,7 @@
 - 用 shadcn CLI 按官方命令安装（`shadcn@4.24.1`，不用 `@latest`）到 `src/components/liquid-glass/`：
   - `button-group`（导航 `GlassButtonGroup`）
   - `button`（主 CTA `GlassButton`）
-  - `card`（项目卡片 `GlassCard`）
+  - `card`（项目卡片 `GlassCard`：首页 Bento 与 `/projects/` 列表页）
 - 源码**原样保留**：不改组件文件，只通过 props / `className` / `--glass-tint` 定制
 - 许可证：MIT（`src/components/liquid-glass/LICENSE` 原样保留）；引入时上游 commit 记在
   `src/components/liquid-glass/README.md`（`eb79ea775ff7f099145a2731c4468dc756337fbf`），更新需重新复制
@@ -37,10 +37,11 @@
 
 - 测量环境：headless Chromium（Playwright），渲染器为 **SwiftShader（无 GPU）**。
   **有 GPU 的真实设备无法在此环境验证**（iOS Safari 由用户真机验证）。
-- 结论/取舍：
-  - `live` 在不支持硬件加速的环境下代价极大 → 我们在 `prefers-reduced-motion: reduce` 时关闭 `live`
-    （极光背景此时也静止，无需每帧重绘）
-  - 是否在「低端 / 无 GPU」设备上也关闭 `live`，留给后续决定（见 `docs/backlog.md`）
+- 结论/取舍（`live` 开关实现于 `src/components/islands/useLiveGlass.ts`，判定纯函数在 `src/lib/glass.ts`，有单测）：
+  - `prefers-reduced-motion: reduce` → 关闭 `live`（极光背景此时也静止，无需每帧重绘）
+  - 检测到**软件 WebGL 渲染器**（SwiftShader / llvmpipe / Software / Basic Render 等）→ 关闭 `live`
+    （软件渲染下每帧重绘会占满主线程，见上表）
+  - 两者都不满足时才开启 `live`（默认 false，hydration 后再按条件打开）
   - 未放宽 Lighthouse 门槛（仍 ≥ 90；当前 4 页 100）
 
 ## 兜底

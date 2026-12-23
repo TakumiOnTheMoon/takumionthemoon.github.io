@@ -84,4 +84,38 @@ test.describe('Liquid glass islands', () => {
     expect(ruleText).toContain('backdrop-filter');
     expect(ruleText).toContain('canvas');
   });
+
+  test('projects list page renders glass cards and links work', async ({ page }) => {
+    await page.goto('/projects/');
+    const card = page.locator('main a[href="/projects/placeholder-project/"]').first();
+    await expect(card).toBeVisible();
+    // 卡片是 GlassCard（data-glass-host），并且进入视口后会 hydrate
+    await expect(page.locator('main [data-glass-host]').first()).toBeAttached();
+    await card.click();
+    await expect(page).toHaveURL(/\/projects\/placeholder-project\/$/);
+  });
+
+  test('no significant layout shift on load and scroll (mobile)', async ({ page }, testInfo) => {
+    if (testInfo.project.name !== 'mobile-chromium') test.skip();
+    await page.addInitScript(() => {
+      const w = window as unknown as { __cls?: number };
+      w.__cls = 0;
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          const shift = entry as PerformanceEntry & { hadRecentInput?: boolean; value?: number };
+          if (!shift.hadRecentInput) w.__cls = (w.__cls ?? 0) + (shift.value ?? 0);
+        }
+      }).observe({ type: 'layout-shift', buffered: true } as PerformanceObserverInit);
+    });
+
+    await page.goto('/');
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => window.scrollTo(0, 900));
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(800);
+
+    const cls = await page.evaluate(() => (window as unknown as { __cls?: number }).__cls ?? 0);
+    expect(cls).toBeLessThan(0.1);
+  });
 });
