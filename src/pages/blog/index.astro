@@ -4,6 +4,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import SiteNav from '@components/sections/SiteNav.astro';
 import SiteFooter from '@components/sections/SiteFooter.astro';
 import EmptyState from '@components/ui/EmptyState.astro';
+import { GlassPanel } from '@components/islands/GlassPanel';
 
 const posts = (await getCollection('posts'))
   .filter((p) => !p.data.draft)
@@ -27,18 +28,23 @@ const formatDate = (d: Date) =>
         <ul class="mt-8 grid gap-4">
           {posts.map((post) => (
             <li class="reveal">
-              <a
-                href={`/blog/${post.id.replace(/\.(mdx|md)$/, '')}/`}
-                class="glass rounded-card hover:border-accent flex items-center justify-between gap-4 p-5 transition-colors"
-              >
-                <span>
-                  <span class="text-text block text-base font-semibold">{post.data.title}</span>
-                  <span class="text-muted mt-1 block text-sm">{post.data.summary}</span>
-                </span>
-                <time class="text-subtle shrink-0 text-xs" datetime={post.data.date.toISOString()}>
-                  {formatDate(post.data.date)}
-                </time>
-              </a>
+              <GlassPanel client:visible>
+                <a
+                  href={`/blog/${post.id.replace(/\.(mdx|md)$/, '')}/`}
+                  class="flex items-center justify-between gap-4 p-5 no-underline"
+                >
+                  <span>
+                    <span class="text-text block text-base font-semibold">{post.data.title}</span>
+                    <span class="text-muted mt-1 block text-sm">{post.data.summary}</span>
+                  </span>
+                  <time
+                    class="text-subtle shrink-0 text-xs"
+                    datetime={post.data.date.toISOString()}
+                  >
+                    {formatDate(post.data.date)}
+                  </time>
+                </a>
+              </GlassPanel>
             </li>
           ))}
         </ul>

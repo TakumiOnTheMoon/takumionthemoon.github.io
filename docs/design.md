@@ -102,14 +102,18 @@
   **不修改**，只通过 props / `className` / `--glass-tint` 定制；该目录豁免 ESLint / Prettier / 裸色值规则
 - 使用位置：
   - 导航 → `GlassButtonGroup`（4 个导航按钮，`material="tinted"` + token 颜色，随 `data-theme` 变化；
-    导航没有外层底框：左侧是纯文字站点名 `TakumiOnTheMoon`（渐变文字，手机端隐藏以免溢出），
-    右侧是这四个玻璃按钮 + 玻璃主题按钮）
+    **整组单独居中**：桌面端绝对居中于头部（与左侧站点名 / 右侧主题按钮无关），
+    手机端整组**固定在页面底部浮起**（`fixed bottom-left-1/2`，含 safe-area）；
+    **选中项再叠一层浮动玻璃高亮**（`.nav-highlight`：半透明 + backdrop blur + 内描边 + 阴影，类似 iOS 分段控件），
+    由 `GlassNavGroup` 按 `aria-current="page"` 给 `GlassButtonGroupItem` 加类实现）
+  - 站点名 `TakumiOnTheMoon` → 左侧纯文字（渐变文字，无底框）
   - 主题切换 → `GlassButton`（40×40 的图标按钮，「自动 / 浅色 / 深色」三档循环）
-  - Hero 主 CTA「查看项目」→ `GlassButton`（tinted + 品牌渐变底色）
-  - 项目卡片 → `GlassCard`（首页 Bento + `/projects/` 列表页；clear 玻璃）
+  - Hero 主 CTA「查看项目」、About「了解更多」→ `GlassButton`（`GlassLinkButton`，主/次）
+  - 项目/文章卡片、内容面板（About 摘要、最近文章、页脚、关于页、文章/项目正文、空状态）→ `GlassPanel`（封装 `GlassCard`）
+  - 页脚社交图标 → `GlassIconLinks`（`GlassButton` 40×40）
 - React island 放在 `src/components/islands/`，按需挂载：
   - 导航与主按钮 `client:idle`（SSR 已出 HTML，hydration 延后）
-  - 卡片 `client:visible`（滚动到才加载）
+  - 卡片 / 面板 `client:visible`（滚动到才加载）
 - **`live`（每帧重绘）** 由 `useLiveGlass` 决定（纯函数 `src/lib/glass.ts`，有单测）：
   - `prefers-reduced-motion: reduce` → 关（极光此时静止）
   - 检测到**软件 WebGL 渲染**（SwiftShader / llvmpipe / Software / Basic Render）→ 关（软件下每帧重绘会占满主线程）
@@ -126,7 +130,8 @@
 
 ```
 ┌───────────────────────────────────────────────────────────────┐
-│  TakumiOnTheMoon        Home  Projects  Blog  About  [主题]  ← 无底框；四玻璃按钮 + 玻璃主题按钮 │
+│  TakumiOnTheMoon        Home  Projects  Blog  About  [主题]  ← 站点名纯文字；导航组居中；选中项=浮动玻璃高亮 │
+│  （手机端：导航组固定在页面底部居中浮起）                       │
 │                                                               │
 │   ┌──────────── 首屏 Hero ───────────────────────┐              │
 │   │                                             │              │
@@ -176,13 +181,12 @@
 src/
 ├── components/
 │   ├── ui/                     # 通用、无业务语义
-│   │   ├── GlassPanel.astro    # 毛玻璃面板（导航/卡片复用）
 │   │   ├── GradientText.astro  # 渐变文字（含纯色回退）
 │   │   ├── Badge.astro         # 胶囊标签
 │   │   ├── Icon.astro          # 内联 SVG 图标
 │   │   ├── Picture.astro       # 响应式图片（WebP/AVIF + alt + 懒加载 + 失败兜底）
-│   │   ├── Button.astro        # 主/次按钮（Astro；主 CTA 已换成玻璃按钮）
-│   │   ├── EmptyState.astro    # 空状态
+│   │   ├── Button.astro        # 次按钮（Astro；主 CTA 用玻璃按钮）
+│   │   ├── EmptyState.astro    # 空状态（GlassPanel）
 │   ├── sections/               # 页面区块，含业务语义
 │   │   ├── Hero.astro
 │   │   ├── ProjectBento.astro  # Bento Grid（卡片由 GlassProjectBento island 渲染）
@@ -191,9 +195,11 @@ src/
 │   │   ├── SiteNav.astro
 │   │   └── SiteFooter.astro
 │   ├── islands/                # 我们自己的 React island（遵守全部项目规则）
-│   │   ├── GlassNavGroup.tsx   # 导航 GlassButtonGroup（client:idle）
+│   │   ├── GlassNavGroup.tsx   # 导航 GlassButtonGroup（client:idle，含选中项浮动玻璃高亮）
 │   │   ├── GlassThemeToggle.tsx # 主题切换 GlassButton（自动/浅色/深色，client:idle）
-│   │   ├── GlassLinkButton.tsx # 主按钮 GlassButton（client:idle）
+│   │   ├── GlassLinkButton.tsx # 主按钮/文字玻璃按钮 GlassButton（client:idle）
+│   │   ├── GlassPanel.tsx      # 通用玻璃面板 GlassCard（包裹任意 Astro 内容，client:visible）
+│   │   ├── GlassIconLinks.tsx  # 社交图标玻璃按钮（页脚，client:visible）
 │   │   ├── GlassProjectBento.tsx # 首页项目卡片 GlassCard（client:visible，live）
 │   │   ├── GlassProjectList.tsx  # /projects/ 列表页卡片 GlassCard（client:visible，live）
 │   │   └── useLiveGlass.ts     # `live` 开关（reduced-motion / 软件渲染检测）

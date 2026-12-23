@@ -5,6 +5,7 @@ import SiteNav from '@components/sections/SiteNav.astro';
 import SiteFooter from '@components/sections/SiteFooter.astro';
 import Badge from '@components/ui/Badge.astro';
 import Picture from '@components/ui/Picture.astro';
+import { GlassPanel } from '@components/islands/GlassPanel';
 ---
 
 <BaseLayout title="关于" description={site.profile.bio} path="/about/">
@@ -28,7 +29,7 @@ import Picture from '@components/ui/Picture.astro';
         </div>
       </div>
 
-      <div class="reveal">
+      <GlassPanel client:visible className="reveal p-6 sm:p-8">
         <p class="text-subtle text-xs tracking-[0.2em] uppercase">About</p>
         <h2 class="text-text mt-2 text-2xl font-bold">关于我</h2>
         <p class="text-muted mt-4 max-w-[60ch]">{site.profile.bio}</p>
@@ -57,7 +58,7 @@ import Picture from '@components/ui/Picture.astro';
             ))
           }
         </ol>
-      </div>
+      </GlassPanel>
     </div>
   </main>
   <SiteFooter />

@@ -1,14 +1,21 @@
 ---
 import { site } from '@config/site';
 import { social } from '@config/social';
-import Icon from '@components/ui/Icon.astro';
+import { GlassPanel } from '@components/islands/GlassPanel';
+import { GlassIconLinks } from '@components/islands/GlassIconLinks';
 
 const year = new Date().getFullYear();
+const socialItems = social.map((item) => ({
+  href: item.href,
+  label: item.label,
+  icon: item.icon,
+}));
 ---
 
 <footer class="container-content pt-16 pb-12">
-  <div
-    class="glass rounded-card flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:justify-between"
+  <GlassPanel
+    client:visible
+    className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:justify-between"
   >
     <div class="text-muted text-sm">
       <p>
@@ -18,24 +25,6 @@ const year = new Date().getFullYear();
       </p>
       {site.profile.location && <p class="text-subtle mt-1">{site.profile.location}</p>}
     </div>
-    <ul class="flex items-center gap-3">
-      {
-        social.map((item) => (
-          <li>
-            <a
-              href={item.href}
-              aria-label={item.label}
-              title={item.label}
-              class="glass rounded-pill text-text hover:text-accent flex h-10 w-10 items-center justify-center transition-colors"
-              {...(item.href.startsWith('mailto:') || item.href.startsWith('/')
-                ? {}
-                : { target: '_blank', rel: 'noopener noreferrer' })}
-            >
-              <Icon name={item.icon} size={18} />
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </div>
+    <GlassIconLinks items={socialItems} client:visible />
+  </GlassPanel>
 </footer>

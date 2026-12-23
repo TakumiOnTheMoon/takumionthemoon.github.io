@@ -60,6 +60,13 @@ html[data-theme='dark'] {
   --color-accent: #c084fc;
   --color-glow: rgba(192, 132, 252, 0.28);
 
+  /* 导航选中项的浮动玻璃高亮 */
+  --color-nav-highlight: rgba(255, 255, 255, 0.16);
+  --color-nav-highlight-edge: rgba(255, 255, 255, 0.3);
+  --shadow-nav-highlight: 0 1px 6px rgba(0, 0, 0, 0.35);
+  /* 选中项文字（在高亮玻璃之上，需满足 4.5:1 对比） */
+  --color-nav-active: #d8b4fe;
+
   /* 极光光斑（品牌色，低透明度、大面积） */
   --aurora-1: rgba(124, 58, 237, 0.42);
   --aurora-2: rgba(236, 72, 153, 0.3);
@@ -81,6 +88,11 @@ html[data-theme='light'] {
   --color-text-subtle: #5c5c72;
   --color-accent: #6d28d9;
   --color-glow: rgba(109, 40, 217, 0.14);
+
+  --color-nav-highlight: rgba(124, 58, 237, 0.14);
+  --color-nav-highlight-edge: rgba(124, 58, 237, 0.26);
+  --shadow-nav-highlight: 0 1px 6px rgba(124, 58, 237, 0.18);
+  --color-nav-active: #6d28d9;
 
   --aurora-1: rgba(124, 58, 237, 0.16);
   --aurora-2: rgba(236, 72, 153, 0.14);

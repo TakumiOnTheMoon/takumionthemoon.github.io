@@ -4,6 +4,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import SiteNav from '@components/sections/SiteNav.astro';
 import SiteFooter from '@components/sections/SiteFooter.astro';
 import Icon from '@components/ui/Icon.astro';
+import { GlassPanel } from '@components/islands/GlassPanel';
 
 export async function getStaticPaths() {
   const posts = await getCollection('posts');
@@ -34,16 +35,18 @@ const formatDate = (d: Date) =>
       <Icon name="arrow-right" size={14} class="rotate-180" /> 返回博客
     </a>
 
-    <article class="prose-content mx-auto mt-6">
-      <h1 class="text-text text-3xl font-extrabold">{post.data.title}</h1>
-      <p class="text-subtle mt-2 text-sm">
-        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-      </p>
-      {post.data.summary && <p class="text-muted mt-4">{post.data.summary}</p>}
-      <div class="mt-8">
-        <Content />
-      </div>
-    </article>
+    <GlassPanel client:visible className="mx-auto mt-6 p-6 sm:p-8">
+      <article class="prose-content">
+        <h1 class="text-text text-3xl font-extrabold">{post.data.title}</h1>
+        <p class="text-subtle mt-2 text-sm">
+          <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+        </p>
+        {post.data.summary && <p class="text-muted mt-4">{post.data.summary}</p>}
+        <div class="mt-8">
+          <Content />
+        </div>
+      </article>
+    </GlassPanel>
   </main>
   <SiteFooter />
 </BaseLayout>

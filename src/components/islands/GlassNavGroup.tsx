@@ -25,11 +25,15 @@ export function GlassNavGroup({ items }: { items: GlassNavLink[] }) {
       className="bg-[var(--color-surface)] text-[var(--color-text)]"
     >
       {items.map((item) => (
-        <GlassButtonGroupItem key={item.href} asChild>
+        <GlassButtonGroupItem
+          key={item.href}
+          asChild
+          className={item.active ? 'nav-highlight' : undefined}
+        >
           <a
             href={item.href}
             aria-current={item.active ? 'page' : undefined}
-            className={item.active ? 'text-[var(--color-accent)]' : 'text-[var(--color-text)]'}
+            className={item.active ? 'text-[var(--color-nav-active)]' : 'text-[var(--color-text)]'}
           >
             {item.label}
           </a>
