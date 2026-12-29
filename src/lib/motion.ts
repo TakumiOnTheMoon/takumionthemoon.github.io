@@ -96,9 +96,78 @@ export function initTilt(): void {
   });
 }
 
+/** 阅读进度百分比（0–100，纯函数便于单测） */
+export function readProgress(
+  scrollY: number,
+  scrollHeight: number,
+  viewportHeight: number,
+): number {
+  const scrollable = scrollHeight - viewportHeight;
+  if (scrollable <= 0) return 100;
+  return Math.min(100, Math.max(0, (scrollY / scrollable) * 100));
+}
+
+export interface PercentDigits {
+  /** 与 aria-valuenow 一致的整数百分比（0–100） */
+  value: number;
+  /** 百位：仅 100 为 '1'，否则为空字符串（不占宽度） */
+  hundreds: string;
+  tens: string;
+  ones: string;
+}
+
+/** 把百分比 Round 后拆成三位数字，保证数字滚轮与 aria-valuenow 完全一致 */
+export function splitPercentDigits(percent: number): PercentDigits {
+  const value = Math.min(100, Math.max(0, Math.round(percent)));
+  if (value === 100) return { value, hundreds: '1', tens: '0', ones: '0' };
+  return {
+    value,
+    hundreds: '',
+    tens: String(Math.floor(value / 10)),
+    ones: String(value % 10),
+  };
+}
+
+/** 阅读进度条 + 进度环 + 逐位滚动百分比（仅文章页存在对应元素时激活） */
+export function initReadProgress(): void {
+  const root = document.querySelector<HTMLElement>('[data-read-progress]');
+  const digits = document.querySelector<HTMLElement>('[data-read-percent]');
+  if (!root && !digits) return;
+
+  const hundreds = digits?.querySelector<HTMLElement>('[data-digit="hundreds"]');
+  const tens = digits?.querySelector<HTMLElement>('[data-digit="tens"]');
+  const ones = digits?.querySelector<HTMLElement>('[data-digit="ones"]');
+
+  let raf = 0;
+  const update = () => {
+    raf = 0;
+    const percent = readProgress(
+      window.scrollY,
+      document.documentElement.scrollHeight,
+      window.innerHeight,
+    );
+    const parts = splitPercentDigits(percent);
+    root?.style.setProperty('--progress', (parts.value / 100).toFixed(4));
+    root?.setAttribute('aria-valuenow', String(parts.value));
+    digits?.style.setProperty('--hundreds-width', parts.hundreds ? '1em' : '0em');
+    hundreds?.style.setProperty('--digit', parts.hundreds === '1' ? '1' : '0');
+    tens?.style.setProperty('--digit', parts.tens);
+    ones?.style.setProperty('--digit', parts.ones);
+  };
+
+  const schedule = () => {
+    if (!raf) raf = requestAnimationFrame(update);
+  };
+
+  update();
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule, { passive: true });
+}
+
 /** 入口：页面加载后调用 */
 export function initMotion(): void {
   initReveal();
   initCursorGlow();
   initTilt();
+  initReadProgress();
 }

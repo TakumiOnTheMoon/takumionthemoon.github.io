@@ -1,6 +1,7 @@
 ---
 import { site } from '@config/site';
 import GradientText from '@components/ui/GradientText.astro';
+import SplitText from '@components/ui/SplitText.astro';
 import Button from '@components/ui/Button.astro';
 import Picture from '@components/ui/Picture.astro';
 import { GlassLinkButton } from '@components/islands/GlassLinkButton';
@@ -19,15 +20,16 @@ const headline = ['把想法做成', '简单的东西'];
         {site.profile.role}
       </p>
 
-      <h1 class="leading-[0.95] tracking-[-0.04em] text-balance" style="font-size: var(--fs-hero)">
+      <h1
+        class="leading-[0.95] tracking-[-0.04em] text-balance"
+        style="font-size: var(--fs-hero)"
+        aria-label={headline.join('')}
+      >
         {
-          headline.map((line, i) => (
-            <>
-              <GradientText as="span" flow class="block font-extrabold">
-                {line}
-              </GradientText>
-              {i === headline.length - 1 && null}
-            </>
+          headline.map((line) => (
+            <GradientText as="span" class="block font-extrabold" aria-hidden={true}>
+              <SplitText text={line} />
+            </GradientText>
           ))
         }
       </h1>

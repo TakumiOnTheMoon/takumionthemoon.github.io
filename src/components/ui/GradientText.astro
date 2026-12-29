@@ -4,11 +4,17 @@ interface Props {
   as?: 'span' | 'h1' | 'h2' | 'p';
   flow?: boolean;
   class?: string;
+  'aria-hidden'?: boolean;
 }
 
-const { as: Tag = 'span', flow = false, class: className = '' } = Astro.props;
+const {
+  as: Tag = 'span',
+  flow = false,
+  class: className = '',
+  'aria-hidden': ariaHidden,
+} = Astro.props;
 ---
 
-<Tag class={`gradient-text ${flow ? 'gradient-flow' : ''} ${className}`}>
+<Tag class={`gradient-text ${flow ? 'gradient-flow' : ''} ${className}`} aria-hidden={ariaHidden}>
   <slot />
 </Tag>

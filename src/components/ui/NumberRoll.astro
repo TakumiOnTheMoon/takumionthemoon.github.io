@@ -1,0 +1,19 @@
+---
+/** 逐位滚动数字（NumberFlow 思路）：百位占位 + 十位/个位 0–9 数字带，
+ * 0–99% 紧凑显示不留空白；100% 准确显示三位；由 src/lib/motion.ts 设置 --digit 驱动。
+ */
+const digits = Array.from({ length: 10 }, (_, i) => i).join('\n');
+---
+
+<span class="read-percent" data-read-percent aria-hidden="true">
+  <span class="digit-roll digit-roll--hundreds" data-digit="hundreds">
+    <span class="digit-roll__strip">{' \n1'}</span>
+  </span>
+  <span class="digit-roll" data-digit="tens">
+    <span class="digit-roll__strip">{digits}</span>
+  </span>
+  <span class="digit-roll" data-digit="ones">
+    <span class="digit-roll__strip">{digits}</span>
+  </span>
+  <span class="read-percent__unit">%</span>
+</span>
