@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { GlassButton } from '@/components/liquid-glass/glass-button';
+import { GlassSurface } from './GlassSurface';
 
 export type ThemeMode = 'auto' | 'light' | 'dark';
 
@@ -98,17 +98,28 @@ export function GlassThemeToggle() {
   const label = mounted ? LABELS[mode] : '主题';
 
   return (
-    <GlassButton
-      id="theme-toggle"
-      type="button"
-      size="md"
-      material="tinted"
-      className="text-text w-10 !px-0"
-      onClick={cycle}
-      aria-label={`主题：${label}（点击切换）`}
-      title={`主题：${label}（点击切换 自动/浅色/深色）`}
+    <GlassSurface
+      padding="0px"
+      cornerRadius={999}
+      displacementScale={36}
+      blurAmount={0.02}
+      saturation={130}
+      aberrationIntensity={1}
+      elasticity={0.15}
+      contentClassName="flex items-center justify-center"
     >
-      <ModeIcon mode={mode} />
-    </GlassButton>
+      <button
+        id="theme-toggle"
+        type="button"
+        className="spring-hit text-text rounded-pill inline-flex h-10 w-10 items-center justify-center border-0 bg-transparent p-0"
+        onClick={cycle}
+        aria-label={`主题：${label}（点击切换）`}
+        title={`主题：${label}（点击切换 自动/浅色/深色）`}
+      >
+        <span key={mode} className="icon-spring">
+          <ModeIcon mode={mode} />
+        </span>
+      </button>
+    </GlassSurface>
   );
 }

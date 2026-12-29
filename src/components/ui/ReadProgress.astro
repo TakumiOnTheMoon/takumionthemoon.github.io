@@ -1,0 +1,25 @@
+---
+/** 文章阅读进度（Magic UI 进度条 + 轻量 SVG 进度环）：
+ * 由 src/lib/motion.ts 的滚动监听驱动 --progress，纯 CSS 变量更新，无 React 重渲染。
+ */
+import NumberRoll from '@components/ui/NumberRoll.astro';
+---
+
+<div
+  class="read-progress"
+  data-read-progress
+  role="progressbar"
+  aria-label="阅读进度"
+  aria-valuemin="0"
+  aria-valuemax="100"
+  aria-valuenow="0"
+>
+  <div class="read-progress__bar"></div>
+  <div class="read-progress__hud" aria-hidden="true">
+    <svg class="read-progress__ring" viewBox="0 0 44 44" focusable="false">
+      <circle cx="22" cy="22" r="19"></circle>
+      <circle class="read-progress__ring-fill" cx="22" cy="22" r="19"></circle>
+    </svg>
+    <NumberRoll />
+  </div>
+</div>

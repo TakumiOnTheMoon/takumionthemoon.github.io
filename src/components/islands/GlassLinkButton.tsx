@@ -1,6 +1,6 @@
 'use client';
 
-import { GlassButton } from '@/components/liquid-glass/glass-button';
+import { GlassSurface } from './GlassSurface';
 
 export interface GlassLinkButtonProps {
   href: string;
@@ -33,6 +33,13 @@ function ArrowIcon() {
   );
 }
 
+const PADDINGS: Record<NonNullable<GlassLinkButtonProps['size']>, string> = {
+  sm: '6px 14px',
+  md: '10px 18px',
+  lg: '12px 22px',
+  xl: '16px 28px',
+};
+
 /**
  * 以玻璃按钮形式渲染的站内/站外链接。
  * primary 使用品牌渐变底色 + 白字；plain 使用 clear 玻璃。
@@ -45,29 +52,27 @@ export function GlassLinkButton({
   arrow = false,
 }: GlassLinkButtonProps) {
   return (
-    <GlassButton
-      asChild
-      size={size}
-      material={tone === 'primary' ? 'tinted' : 'clear'}
-      tint={tone === 'primary' ? 0.2 : 0.45}
+    <GlassSurface
+      padding={PADDINGS[size]}
+      cornerRadius={999}
+      displacementScale={36}
+      blurAmount={0.02}
+      saturation={130}
+      aberrationIntensity={1}
+      elasticity={0.15}
+      contentClassName="inline-flex items-center justify-center"
     >
       <a
         href={href}
-        className={
+        className={`rounded-pill inline-flex items-center justify-center gap-2 text-sm font-semibold no-underline ${
           tone === 'primary'
             ? 'bg-[linear-gradient(100deg,var(--grad-1),var(--grad-2)_50%,var(--grad-3))] text-white'
             : 'text-text'
-        }
+        }`}
       >
-        {arrow ? (
-          <>
-            {children}
-            <ArrowIcon />
-          </>
-        ) : (
-          children
-        )}
+        {children}
+        {arrow && <ArrowIcon />}
       </a>
-    </GlassButton>
+    </GlassSurface>
   );
 }

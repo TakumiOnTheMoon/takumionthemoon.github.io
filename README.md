@@ -56,7 +56,7 @@ Lighthouse 与链接检查见 [docs/runbook.md](docs/runbook.md) 和 [AGENTS.md]
 │   ├── components/ui/              # 通用组件（Astro）
 │   ├── components/sections/        # 页面区块（Astro）
 │   ├── components/islands/         # 我们的 React island（导航/按钮/卡片玻璃组件）
-│   ├── components/liquid-glass/    # 第三方原样源码（bilalgursen/liquid-glass，MIT）
+│   ├── islands/                    # React island（含 GlassSurface 适配层，liquid-glass-react）
 │   ├── layouts/                    # 页面骨架
 │   ├── pages/                      # 路由
 │   ├── content/                    # projects / posts 内容集合

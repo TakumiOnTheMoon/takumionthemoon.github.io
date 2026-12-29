@@ -1,9 +1,15 @@
 @import 'tailwindcss';
 @import './tokens.css';
 
+/* Hero 渐变跨字流动的可动画自定义属性（供 .hero-char 的 background-position 使用） */
+@property --hero-flow {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0em;
+}
+
 /*
  * 深色变体：项目用 `<html data-theme="dark|light">` 而非 `.dark` class。
- * liquid-glass 组件的 CSS fallback 里带 `dark:` 前缀，这里让它指向 data-theme。
  */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
@@ -154,7 +160,7 @@
       background: var(--color-surface);
     }
 
-    /* liquid-glass 组件：隐藏 WebGL 画布，退回不透明的 CSS 外观 */
+    /* 玻璃组件：退回不透明 CSS 外观（Safari/Firefox 无位移折射时同样可读） */
     [data-glass-host] {
       background: var(--color-surface) !important;
       color: var(--color-text) !important;
@@ -183,6 +189,74 @@
     backdrop-filter: blur(16px) saturate(140%);
   }
 
+  /* Liquid Glass React 适配层：库自带的 4 个装饰层默认 position: relative，
+     这里改为绝对定位以免撑开文档流；同时保留圆角背景兜底与非 Chromium 可读性 */
+  .lg-surface {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .lg-surface > :not(.lg-surface__glass) {
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    pointer-events: none;
+  }
+
+  /* 库模板里的 Tailwind 类（opacity-0 等）在 node_modules 中未被扫描生成，
+     两块 bg-black 叠层会以 opacity:1 渲染并洗灰浅色主题；我们不用 overLight，直接隐藏 */
+  .lg-surface > div.bg-black {
+    display: none !important;
+  }
+
+  /* 库的两个 mix-blend 高光 span 会洗掉浅色主题下的按钮渐变；
+     边缘高光改用 token 化的内描边，折射仍由 .glass__warp 的 SVG 滤镜提供 */
+  .lg-surface > span {
+    display: none !important;
+  }
+
+  /* 库给内容容器自身加了 translate(-50%,-50%)，与已居中的装饰层错位；
+     内容容器回归文档流原位，弹性反馈由 .spring-hit 负责 */
+  .lg-surface__glass {
+    transform: none !important;
+  }
+
+  .lg-surface--block .glass {
+    display: flex;
+    width: 100%;
+  }
+
+  .lg-surface .glass {
+    overflow: visible !important;
+    gap: var(--space-2) !important;
+    background: var(--color-surface-glass);
+    border: 1px solid var(--color-border);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow:
+      inset 0 0 0 1px var(--color-nav-highlight-edge),
+      var(--shadow-nav-highlight) !important;
+    font: inherit !important;
+  }
+
+  .lg-surface .glass__warp {
+    overflow: hidden;
+    border-radius: inherit;
+  }
+
+  .lg-surface .glass > div:last-child {
+    font: inherit !important;
+    text-shadow: none !important;
+    width: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lg-surface > :not(.lg-surface__glass),
+    .lg-surface .glass {
+      transition: none !important;
+    }
+  }
+
   /* 渐变文字（带纯色回退） */
   .gradient-text {
     color: var(--color-accent);
@@ -200,7 +274,7 @@
   /* 流动渐变（招牌效果） */
   .gradient-flow {
     background-size: 220% 100%;
-    animation: gradient-flow 14s ease-in-out infinite;
+    animation: gradient-flow var(--dur-flow) ease-in-out infinite;
   }
 
   @keyframes gradient-flow {
@@ -211,6 +285,86 @@
     50% {
       background-position: 100% 50%;
     }
+  }
+
+  /* Hero 逐字入场（React Bits SplitText 思路）：每个字取同一条加宽渐变的一段，
+     两侧各留 1em 余量供 --hero-flow 漂移，避免 background-repeat 回卷 */
+  .hero-char {
+    display: inline-block;
+    white-space: pre;
+    color: var(--color-accent);
+    background-image: linear-gradient(100deg, var(--grad-1), var(--grad-2) 45%, var(--grad-3));
+    background-size: calc(var(--char-count, 1) * 100% + 0.8em) 100%;
+    background-position: calc(-0.4em - var(--char-index, 0) * 1em + var(--hero-flow)) 50%;
+    background-repeat: no-repeat;
+    background-clip: text;
+    animation:
+      hero-char-in var(--hero-char-dur) var(--ease-out) both,
+      hero-gradient-flow var(--dur-flow) ease-in-out infinite;
+    animation-delay: calc(var(--char-index, 0) * var(--hero-stagger)), 0s;
+  }
+
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    .hero-char {
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+  }
+
+  @keyframes hero-char-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 0.28em, 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes hero-gradient-flow {
+    0%,
+    100% {
+      --hero-flow: -0.3em;
+    }
+    50% {
+      --hero-flow: 0.3em;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-char {
+      animation: none;
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* 弹簧回弹：图标状态切换与按钮按压（Motion / Animate UI 思路） */
+  .icon-spring {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    animation: icon-pop var(--dur-spring) var(--ease-spring) both;
+  }
+
+  @keyframes icon-pop {
+    from {
+      opacity: 0;
+      transform: rotate(-30deg) scale(0.6);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .spring-hit {
+    transition: transform var(--dur-spring) var(--ease-spring);
+  }
+
+  .spring-hit:active {
+    transform: scale(0.95);
   }
 
   /* 滚动入场 */
@@ -249,6 +403,37 @@
       var(--shadow-nav-highlight);
     -webkit-backdrop-filter: blur(8px) saturate(140%);
     backdrop-filter: blur(8px) saturate(140%);
+    animation: nav-pill-in var(--dur-spring) var(--ease-spring) both;
+  }
+
+  @keyframes nav-pill-in {
+    from {
+      opacity: 0;
+      transform: scale(0.86);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* 悬停/聚焦时的平滑让位指示片（Motion layout 思路）：只动 transform 与 width */
+  .nav-cursor {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: var(--nav-cursor-w, 0px);
+    border-radius: var(--radius-pill);
+    background: var(--color-nav-highlight);
+    opacity: var(--nav-cursor-opacity, 0);
+    transform: translateX(var(--nav-cursor-x, 0px));
+    transition:
+      transform var(--dur-spring) var(--ease-spring),
+      width var(--dur-spring) var(--ease-spring),
+      opacity var(--dur-fast) var(--ease-out);
+    pointer-events: none;
+    z-index: 0;
   }
 
   .cursor-glow {
@@ -367,5 +552,101 @@
     border: 0;
     padding: 0;
     background: transparent;
+  }
+
+  /* 阅读进度条 + 圆形进度环（Magic UI 进度条）：只更新 --progress CSS 变量 */
+  .read-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--progress-height);
+    z-index: 50;
+    pointer-events: none;
+    --progress: 0;
+    --ring-circumference: 119.3805px;
+  }
+
+  .read-progress__bar {
+    height: 100%;
+    width: 100%;
+    transform-origin: left center;
+    transform: scaleX(var(--progress, 0));
+    background-image: linear-gradient(90deg, var(--grad-1), var(--grad-2) 50%, var(--grad-3));
+    transition: transform var(--dur-fast) var(--ease-snap);
+  }
+
+  .read-progress__hud {
+    position: fixed;
+    right: var(--gutter);
+    bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--color-surface-glass);
+    border: 1px solid var(--color-border);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    z-index: 45;
+    pointer-events: none;
+  }
+
+  .read-progress__ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  .read-progress__ring circle {
+    fill: none;
+    stroke: var(--color-border);
+    stroke-width: 2.5;
+  }
+
+  .read-progress__ring-fill {
+    stroke: var(--color-accent);
+    stroke-linecap: round;
+    stroke-dasharray: var(--ring-circumference);
+    stroke-dashoffset: calc(var(--ring-circumference) * (1 - var(--progress, 0)));
+    transition: stroke-dashoffset var(--dur-fast) var(--ease-snap);
+  }
+
+  /* 逐位滚动百分比（NumberFlow 思路）：每位是一列数字带，% 独立对齐 */
+  .read-percent {
+    display: inline-flex;
+    align-items: baseline;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: var(--fs-xs);
+    line-height: 1;
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .digit-roll {
+    display: inline-block;
+    height: 1em;
+    overflow: hidden;
+    vertical-align: bottom;
+  }
+
+  .digit-roll--hundreds {
+    width: var(--hundreds-width, 0em);
+    transition: width var(--dur-base) var(--ease-snap);
+  }
+
+  .digit-roll__strip {
+    display: block;
+    white-space: pre;
+    line-height: 1em;
+    transform: translateY(calc(var(--digit, 0) * -1em));
+    transition: transform var(--dur-base) var(--ease-spring);
+  }
+
+  .read-percent__unit {
+    margin-left: 1px;
   }
 }

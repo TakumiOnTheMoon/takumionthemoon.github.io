@@ -1,8 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { GlassCard } from '@/components/liquid-glass/glass-card';
-import { useLiveGlass } from './useLiveGlass';
+import { GlassSurface } from './GlassSurface';
 
 export interface GlassPanelProps {
   children?: ReactNode;
@@ -11,18 +10,22 @@ export interface GlassPanelProps {
 }
 
 /**
- * 通用玻璃面板：用 GlassCard 包裹任意 Astro 内容（面板 / 卡片）。
- * `live` 与卡片同样按设备能力决定（见 useLiveGlass）。
+ * 通用玻璃面板：Liquid Glass React 包裹任意 Astro 内容（面板 / 卡片）。
  */
 export function GlassPanel({ children, className = '', role }: GlassPanelProps) {
-  const live = useLiveGlass();
   return (
-    <GlassCard
-      live={live}
+    <GlassSurface
+      block
+      cornerRadius={20}
+      displacementScale={38}
+      blurAmount={0.02}
+      saturation={125}
+      aberrationIntensity={1}
+      elasticity={0.06}
       role={role}
-      className={`text-text rounded-card border border-transparent ${className}`}
+      contentClassName={`text-text ${className}`}
     >
       {children}
-    </GlassCard>
+    </GlassSurface>
   );
 }

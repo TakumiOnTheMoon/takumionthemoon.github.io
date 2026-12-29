@@ -1,7 +1,6 @@
 'use client';
 
-import { GlassCard } from '@/components/liquid-glass/glass-card';
-import { useLiveGlass } from './useLiveGlass';
+import { GlassSurface } from './GlassSurface';
 
 export interface GlassProjectListItem {
   slug: string;
@@ -32,19 +31,24 @@ function ArrowUpRight() {
 }
 
 /**
- * `/projects/` 列表页的项目卡片（React island，GlassCard）。
- * 与首页 Bento 卡片同一套玻璃外观；`live` 按设备能力决定（见 useLiveGlass）。
+ * `/projects/` 列表页的项目卡片（React island → Liquid Glass React）。
+ * 与首页 Bento 卡片同一套玻璃外观。
  */
 export function GlassProjectList({ projects }: { projects: GlassProjectListItem[] }) {
-  const live = useLiveGlass();
-
   return (
     <ul className="mt-8 grid gap-4 sm:grid-cols-2">
       {projects.map((project) => (
         <li key={project.slug} className="reveal">
-          <GlassCard
-            live={live}
-            className="group text-text hover:border-accent rounded-card border border-transparent transition-colors"
+          <GlassSurface
+            block
+            className="group h-full"
+            cornerRadius={20}
+            displacementScale={42}
+            blurAmount={0.02}
+            saturation={125}
+            aberrationIntensity={1}
+            elasticity={0.08}
+            contentClassName="text-text h-full"
           >
             <a
               href={`/projects/${project.slug}/`}
@@ -72,7 +76,7 @@ export function GlassProjectList({ projects }: { projects: GlassProjectListItem[
                 </div>
               )}
             </a>
-          </GlassCard>
+          </GlassSurface>
         </li>
       ))}
     </ul>

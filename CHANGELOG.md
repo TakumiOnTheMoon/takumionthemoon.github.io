@@ -11,6 +11,13 @@
 
 ### Added
 
+- 动效节奏调优（借鉴 8 个开源 UI 动效库的交互模式，**零新增依赖**，见 ADR 0003 补充）：
+  - `tokens.css` 新增 `--ease-snap` / `--ease-spring` / `--ease-emphasized` / `--dur-spring` /
+    `--dur-flow` / `--hero-stagger` / `--progress-height`
+  - Hero 标题逐字 stagger 入场（`SplitText.astro`，跨字连续渐变，`aria-label` 读屏友好，reduced-motion 关闭）
+  - 导航选中高亮弹簧入场、主题切换图标与玻璃按钮按压回弹（`--ease-spring`）
+  - 关于页新增玻璃「复制邮箱」按钮（`CopyEmailButton.tsx`，复制→已复制完成态 + `aria-live`）
+  - 文章页新增顶部阅读进度条与逐位滚动百分比（`ReadProgress.astro` / `NumberRoll.astro`）
 - 极光背景：`body::before` 上 3+ 层低透明度品牌色光斑，缓慢流动（只动 `transform`），`prefers-reduced-motion` 下静止
 - 浅色主题改为淡紫→淡粉→淡橙柔和渐变底（不再是纯白），同样叠加光斑
 - 接入 [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass)（MIT，原样源码 + 引入 commit 记录）：
@@ -27,6 +34,13 @@
 - ADR 0005（React 19 + Tailwind v4）、ADR 0006（liquid-glass 接入与测量）、ADR 0007（单一 `main` 分支模型）
 
 ### Changed
+
+- **玻璃组件单点例外替换**：引入 `liquid-glass-react@^1.1.1`（rdev/liquid-glass-react，MIT，peer React ≥19），
+  删除 vendored `src/components/liquid-glass/`、`useLiveGlass.ts`、`src/lib/glass.ts` 及 `@ui-sdk/*` 依赖；
+  所有调用点统一走 `GlassSurface.tsx` 适配层（详见 ADR 0003 补充）
+- 修复 `NumberRoll` 100% 截断为 `10%` 的缺陷：新增百位列与 `splitPercentDigits` 单测；
+  `ReadProgress` 增加 SVG 圆形进度环（CSS 变量驱动，无 React 重渲染）
+- `CopyEmailButton` 补齐 `execCommand` 回退与 idle/copied/error 三态；导航新增平滑让位指示片
 
 - **分支模型收敛为单一 `main`**：`main` 保存源码并作为默认分支；删除 `source` 分支
 - GitHub Pages 部署改为 **GitHub Actions**（`actions/upload-pages-artifact` + `actions/deploy-pages`），

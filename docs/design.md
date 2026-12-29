@@ -90,16 +90,32 @@
 6. **光标光晕**改为「移动即显示」：首次 `pointermove` 后淡入，指针离开窗口（`pointerleave`）或窗口失焦淡出；
    仍然只在桌面端 `hover: hover` 且未开启减少动效时启用
 7. **极光背景**动画只动 `transform`，`prefers-reduced-motion` 下静止（见 §1.2）
+8. **缓动节奏集中在 `tokens.css`**：`--ease-out`（入场快起慢收）、`--ease-snap`（跟手滑动）、
+   `--ease-spring`（轻过冲回弹）、`--ease-emphasized`（面板展开）；对应 `--dur-spring` / `--dur-flow`
+   / `--hero-stagger`。参考 Bézier Easing 的控制点调法，不引入运行时库
+9. **借鉴 8 个开源 UI 动效库的交互模式，零新增依赖**（见 ADR 0003）：
+   - React Bits SplitText → Hero 逐字入场（`src/components/ui/SplitText.astro`，连续渐变跨字，`--hero-stagger`）
+   - Motion / Animate UI → 导航高亮弹簧入场、主题图标与按钮按压回弹（CSS `--ease-spring`）
+   - Magic UI → 关于页玻璃「复制邮箱」完成态；文章页顶部阅读进度条
+   - NumberFlow → 阅读百分比逐位滚动（`src/components/ui/NumberRoll.astro`，`%` 独立对齐）
+   - Liquid Glass 已接入；dnd kit 无拖拽排序场景，不引入
 
 ### 1.6 图标
 
 - 内联 SVG（stroke 风格，24×24，`currentColor`），**不用 emoji**
 - 社交图标自托管 SVG，不引外部请求
 
-### 1.7 Liquid Glass 组件（bilalgursen/liquid-glass）
+### 1.7 Liquid Glass 组件（liquid-glass-react，单点例外）
 
-- 组件源码原样放在 `src/components/liquid-glass/`（MIT，引入时 commit 记在目录内 `README.md`），
-  **不修改**，只通过 props / `className` / `--glass-tint` 定制；该目录豁免 ESLint / Prettier / 裸色值规则
+- 使用 npm 包 **`liquid-glass-react@^1.1.1`**（MIT，[rdev/liquid-glass-react](https://github.com/rdev/liquid-glass-react)），
+  替换原 vendored `bilalgursen/liquid-glass`；所有调用点统一走 `GlassSurface.tsx` 适配层
+- 调校参数（集中在 `GlassSurface.tsx` 与 `src/styles/global.css` 的 `.lg-surface`）：
+  - 导航：`displacementScale=48`、`blurAmount=0.02`、`saturation=130`、`aberrationIntensity=1.2`、`elasticity=0.1`、`cornerRadius=999`、`padding=4px`
+  - 按钮：`displacementScale=36`、`blurAmount=0.02`、`aberrationIntensity=1`、`cornerRadius=999`
+  - 卡片/面板：`displacementScale=38–42`、`blurAmount=0.02`、`saturation=125`、`aberrationIntensity=1`、`cornerRadius=20`
+  - `.lg-surface .glass` 提供 `tokens.css` 的深浅玻璃底色 + 内描边兜底；Safari / Firefox 无位移折射时仍清晰可读
+- `astro.config.mjs` 为 Node 20 SSR 补 `navigator` shim；`GlassSurface.tsx` 解包 CJS/ESM 默认导出
+- React island 按需挂载：导航与主按钮 `client:idle`、卡片 / 面板 `client:visible`
 - 使用位置：
   - 导航 → `GlassButtonGroup`（4 个导航按钮，`material="tinted"` + token 颜色，随 `data-theme` 变化；
     **整组单独居中**：桌面端绝对居中于头部（与左侧站点名 / 右侧主题按钮无关），
@@ -195,15 +211,14 @@ src/
 │   │   ├── SiteNav.astro
 │   │   └── SiteFooter.astro
 │   ├── islands/                # 我们自己的 React island（遵守全部项目规则）
-│   │   ├── GlassNavGroup.tsx   # 导航 GlassButtonGroup（client:idle，含选中项浮动玻璃高亮）
-│   │   ├── GlassThemeToggle.tsx # 主题切换 GlassButton（自动/浅色/深色，client:idle）
-│   │   ├── GlassLinkButton.tsx # 主按钮/文字玻璃按钮 GlassButton（client:idle）
-│   │   ├── GlassPanel.tsx      # 通用玻璃面板 GlassCard（包裹任意 Astro 内容，client:visible）
+│   │   ├── GlassSurface.tsx     # Liquid Glass React 统一适配层（client:idle / visible）
+│   │   ├── GlassNavGroup.tsx   # 导航玻璃工具栏（client:idle，含选中项浮动玻璃高亮）
+│   │   ├── GlassThemeToggle.tsx # 主题切换玻璃按钮（自动/浅色/深色，client:idle）
+│   │   ├── GlassLinkButton.tsx # 主按钮/文字玻璃按钮（client:idle）
+│   │   ├── GlassPanel.tsx      # 通用玻璃面板（包裹任意 Astro 内容，client:visible）
 │   │   ├── GlassIconLinks.tsx  # 社交图标玻璃按钮（页脚，client:visible）
-│   │   ├── GlassProjectBento.tsx # 首页项目卡片 GlassCard（client:visible，live）
-│   │   ├── GlassProjectList.tsx  # /projects/ 列表页卡片 GlassCard（client:visible，live）
-│   │   └── useLiveGlass.ts     # `live` 开关（reduced-motion / 软件渲染检测）
-│   ├── liquid-glass/           # 第三方原样源码（bilalgursen/liquid-glass，豁免 lint/format）
+│   │   ├── GlassProjectBento.tsx # 首页项目卡片（client:visible）
+│   │   └── GlassProjectList.tsx  # /projects/ 列表页卡片（client:visible）
 │   └── StructuredData.astro    # JSON-LD
 ├── layouts/
 │   ├── BaseLayout.astro        # <html>、meta、OG、主题初始化脚本
