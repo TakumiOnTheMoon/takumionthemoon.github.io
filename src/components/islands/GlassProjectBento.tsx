@@ -1,7 +1,6 @@
 'use client';
 
-import { GlassCard } from '@/components/liquid-glass/glass-card';
-import { useLiveGlass } from './useLiveGlass';
+import { GlassSurface } from './GlassSurface';
 
 export interface GlassProject {
   slug: string;
@@ -33,13 +32,10 @@ function ArrowUpRight() {
 }
 
 /**
- * 作品区的 Bento Grid 项目卡片（React island）。
- * 卡片用 liquid-glass 的 GlassCard；背景有极光动画，所以开启 `live`
- * （减少动效偏好下关闭 live，避免无谓的每帧重绘）。
+ * 作品区的 Bento Grid 项目卡片（React island → Liquid Glass React）。
+ * 卡片用统一玻璃表面，边缘折射清晰，中心文字保持锐利。
  */
 export function GlassProjectBento({ projects }: { projects: GlassProject[] }) {
-  const live = useLiveGlass();
-
   if (projects.length === 0) {
     return <p className="text-muted">还没有公开的项目，等我想好了再放上来。</p>;
   }
@@ -56,9 +52,16 @@ export function GlassProjectBento({ projects }: { projects: GlassProject[] }) {
 
         return (
           <li key={project.slug} className={`reveal ${sizeClass}`}>
-            <GlassCard
-              live={live}
-              className="group text-text hover:border-accent rounded-card flex h-full flex-col justify-between border border-transparent p-5 transition-colors"
+            <GlassSurface
+              block
+              className="group h-full"
+              cornerRadius={20}
+              displacementScale={42}
+              blurAmount={0.02}
+              saturation={125}
+              aberrationIntensity={1}
+              elasticity={0.08}
+              contentClassName="text-text h-full"
             >
               <a
                 href={`/projects/${project.slug}/`}
@@ -86,7 +89,7 @@ export function GlassProjectBento({ projects }: { projects: GlassProject[] }) {
                   </div>
                 )}
               </a>
-            </GlassCard>
+            </GlassSurface>
           </li>
         );
       })}

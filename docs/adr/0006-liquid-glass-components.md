@@ -1,5 +1,8 @@
 # ADR 0006 — 接入 bilalgursen/liquid-glass 组件
 
+> **状态：已被 ADR 0003 补充（2026-12-29）取代** — 已切换为 npm 包 `liquid-glass-react@^1.1.1`，
+> 删除 vendored 目录与 `@ui-sdk/*` 依赖；本 ADR 仅保留历史记录。
+
 - 状态：**已接受**
 - 日期：2026-12-22
 

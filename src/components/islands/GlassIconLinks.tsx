@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { GlassButton } from '@/components/liquid-glass/glass-button';
+import { GlassSurface } from './GlassSurface';
 
 export type GlassIconName = 'github' | 'email' | 'rss' | 'x' | 'weibo' | 'zhihu';
 
@@ -78,16 +78,26 @@ export function GlassIconLinks({ items }: { items: GlassIconLink[] }) {
         const external = item.href.startsWith('http');
         return (
           <li key={item.href}>
-            <GlassButton asChild size="md" material="tinted" className="text-text w-10 !px-0">
+            <GlassSurface
+              padding="0px"
+              cornerRadius={999}
+              displacementScale={36}
+              blurAmount={0.02}
+              saturation={130}
+              aberrationIntensity={1}
+              elasticity={0.12}
+              contentClassName="flex items-center justify-center"
+            >
               <a
                 href={item.href}
                 aria-label={item.label}
                 title={item.label}
+                className="text-text rounded-pill inline-flex h-10 w-10 items-center justify-center no-underline"
                 {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
               >
                 <IconSvg name={item.icon} />
               </a>
-            </GlassButton>
+            </GlassSurface>
           </li>
         );
       })}

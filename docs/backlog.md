@@ -7,7 +7,7 @@
 - [ ] 光标流光可加"磁吸"效果到卡片描边
 - [ ] 项目 Bento 卡片的 hover 预览（桌面端）动态展示演示画面
 - [ ] 深色模式下可选的背景网格/噪点（注意性能与喧宾夺主）
-- [ ] Hero 标题逐字入场的 stagger 时间可调（`--hero-stagger` token）
+- [x] Hero 标题逐字入场的 stagger 时间可调（`--hero-stagger` token）
 
 ## 功能
 
@@ -15,7 +15,7 @@
 - [ ] 构建时拉取 GitHub 项目（Pinned Repos / 最近更新），失败时兜底本地 `src/content/projects`
 - [ ] 博客标签筛选、按年归档
 - [ ] RSS（`@astrojs/rss`）
-- [ ] 文章阅读进度条
+- [x] 文章阅读进度条
 - [ ] 站内搜索（纯前端 Pagefind，零后端）
 
 ## 工程 / 质量
@@ -42,4 +42,4 @@
       `prefers-reduced-motion`，见 `src/lib/glass.ts` / `useLiveGlass.ts`）
 - [ ] 考虑把导航与主按钮合并成一个 island，减少一次 `hydrateRoot`
 - [ ] 评估改用 `client:visible` / 更晚的 `client:idle` 进一步降低首屏 hydration 成本（首页 JS gzip ≈80 KB 初始 / ≈147 KB 水合后）
-- [ ] `@ui-sdk/*` 目前是 beta；跟进上游稳定版并更新 `src/components/liquid-glass/`（记录新 commit）
+- [x] 已替换为 npm 包 `liquid-glass-react@^1.1.1`（见 ADR 0003 补充），删除 `@ui-sdk/*` 与 vendored 目录

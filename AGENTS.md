@@ -80,26 +80,24 @@ lychee --offline --no-progress --root-dir "$PWD/dist" "$PWD/dist"
 - 不添加第三方脚本 / 统计（需要先问）
 - 不放手机号、住址、内网地址、IP、密钥
 
-## 第三方源码（liquid-glass）
+## 玻璃组件（Liquid Glass React，单点例外）
 
-`src/components/liquid-glass/` 是 [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass)
-通过 shadcn CLI 原样复制的组件（MIT，见该目录 `LICENSE`）。
+玻璃效果使用 npm 包 **`liquid-glass-react@^1.1.1`**（[rdev/liquid-glass-react](https://github.com/rdev/liquid-glass-react)，MIT，peer `react >=19` / `react-dom >=19`），
+替换了此前的 vendored `bilalgursen/liquid-glass`，**不允许双库并存**。详见 `docs/adr/0003-motion-strategy.md`。
 
-- **不要编辑**该目录下的文件；只通过 props / `className` / `--glass-tint` 自定义
-- 更新方式：`npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/<name>.json`（不要用 `@latest`），
-  引入时的上游 commit 记在 `src/components/liquid-glass/README.md`
-- 该目录**豁免** ESLint、Prettier，以及「禁止裸色值」规则（被安装的代码不能按我们的规范改写）
+- 所有玻璃调用点统一走 `src/components/islands/GlassSurface.tsx` 适配层：集中调校折射/模糊/圆角/色差参数，
+  并在 `src/styles/global.css` 用 `.lg-surface` 修正库的装饰层定位与浅色主题高光
+- `astro.config.mjs` 在 Node 20 SSR 下补 `navigator` shim；`GlassSurface.tsx` 解包 CJS/ESM 默认导出
+- 该库在 Safari / Firefox 仅部分支持位移折射（无位移效果），`tokens.css` 的玻璃底色与边框提供可读性兜底
 - 我们自己的 React island 放在 `src/components/islands/`（如 `GlassNavGroup.tsx`、`GlassLinkButton.tsx`），
-  这些文件遵守上述全部规则
-- React 仅用于需要交互的玻璃组件；按 `client:idle` / `client:visible` 挂载，静态内容仍由 Astro 渲染
+  遵守全部项目规则；React 仅用于需要交互的玻璃组件，按 `client:idle` / `client:visible` 挂载，静态内容仍由 Astro 渲染
 
 ## 入口与结构
 
 - `src/pages/index.astro` — 首页（Hero → Bento → About → Posts）
 - `src/components/ui/` — 通用组件（GlassPanel、GradientText、Icon、Picture…）
 - `src/components/sections/` — 页面区块（SiteNav、Hero、ProjectBento…）
-- `src/components/islands/` — 我们的 React island（玻璃导航 / 玻璃主按钮 / 玻璃项目卡片）
-- `src/components/liquid-glass/` — 第三方原样源码（见上节「第三方源码」）
+- `src/components/islands/` — 我们的 React island（玻璃导航 / 玻璃主按钮 / 玻璃项目卡片 / `GlassSurface` 适配层）
 - `src/lib/motion.ts` — 滚动入场 / 光标光晕（移动即显示）/ 悬停倾斜（按需 `import()`）
 - `src/lib/seo.ts` — SEO 元信息拼装（有单测）
 - `src/lib/github.ts` — 构建时拉取 GitHub 项目，失败时兜底本地数据（有单测）

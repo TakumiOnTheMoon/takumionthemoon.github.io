@@ -1,5 +1,8 @@
 # ADR 0005 — 引入 React 19 + Tailwind CSS v4
 
+> **状态：部分被取代** — Tailwind v4 仍有效；玻璃组件已改为 npm 包 `liquid-glass-react@^1.1.1`
+> （见 ADR 0003 补充），不再通过 shadcn CLI 复制 vendored 源码。
+
 - 状态：**已接受**
 - 日期：2026-12-22
 

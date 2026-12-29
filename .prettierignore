@@ -1,3 +1,1 @@
-# third-party, copied verbatim from bilalgursen/liquid-glass (shadcn registry)
-# do not reformat — see AGENTS.md
-src/components/liquid-glass/
+# 玻璃组件改用 npm 包 liquid-glass-react，无 vendored 第三方源码目录
