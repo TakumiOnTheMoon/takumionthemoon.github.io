@@ -80,7 +80,7 @@ test.describe('UI motion patterns', () => {
     await button.click();
     await expect(page.getByRole('button', { name: /已复制/ })).toBeVisible();
     const copied = await page.evaluate(() => navigator.clipboard.readText());
-    expect(copied).toBe('samuikwu@gmail.com');
+    expect(copied).toBe('hi.takumionthemoon@gmail.com');
   });
 
   test('copy email falls back to hidden textarea when Clipboard API is unavailable', async ({

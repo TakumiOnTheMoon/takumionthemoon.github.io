@@ -20,7 +20,7 @@ export const site = {
     bio: '[在这里写 2–3 句更完整的自我介绍]',
     /** [占位] 所在城市（可选，不建议填详细住址） */
     location: '',
-    email: 'samuikwu@gmail.com',
+    email: 'hi.takumionthemoon@gmail.com',
   },
 
   /** [占位] 技能列表：请替换为你的真实技能 */
