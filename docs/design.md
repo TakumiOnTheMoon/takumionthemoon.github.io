@@ -8,7 +8,8 @@
 ### 1.1 关键词与氛围
 
 - **深色为主**（默认 dark），紫 → 粉 → 橙 的流动渐变作为唯一高饱和度元素，其余大面积留暗
-- **Liquid Glass**：导航栏与卡片使用半透明 + `backdrop-filter: blur()` + 极细亮边（1px `rgba(255,255,255,.12)`）
+- **通透胶囊 + 语义外晕**（纯 CSS）：微透表面 + `backdrop-filter` 轻模糊 + 1px 极细高光内描边（`inset`）+ 多层柔和影，交互/完成/提示态叠低饱和语义外晕（蓝→紫→粉桃 / 绿 / 暖橙），不依赖 `feDisplacementMap` 或 WebGL
+- **近临界阻尼形变**：`--ease-spring: cubic-bezier(0.2, 1.04, 0.32, 1)`，胶囊切换与导航滑移干脆不抖动
 - **Bento Grid**：作品区用不规则便当盒网格，卡片尺寸按内容权重区分（大卡 2×2、中卡 2×1、小卡 1×1）
 - **Instagram 氛围**（不出现其 logo / 名称 / 图标）：头像 Story 式渐变光环、项目区可点开“故事”式详情、首屏超大标题
 - 整体气质：**炫酷但不噪**，一个招牌效果做足，其余克制
@@ -35,6 +36,15 @@
 --aurora-3:      rgba(251, 146, 60, 0.22)   /* 极光光斑 3（橙） */
 --aurora-opacity: 1
 
+/* 胶囊材质（通透 + 1px 内描边 + 多层柔和影） */
+--capsule-bg:            rgba(22, 22, 36, 0.58)
+--capsule-stroke:        rgba(255, 255, 255, 0.18)
+--capsule-shadow:        0 1px 2px rgba(0,0,0,.32), 0 10px 28px rgba(0,0,0,.24)
+--capsule-glow-accent:   蓝→紫→粉桃低饱和外晕（rgba(var(--glow-blue/purple/peach), .08–.16)）
+--capsule-glow-success:  柔和绿色完成态外晕（rgba(var(--glow-green), .10–.18)）
+--capsule-glow-warn:     暖橙轻提示外晕（rgba(var(--glow-orange), .08–.16)）
+--hero-ambient-opacity:  0.12
+
 浅色（手动切换）：
 --bg:            #F3EEFB
 --bg-gradient:   linear-gradient(160deg, #F6F1FD 0%, #F9F0F6 45%, #FDF3EA 100%)  /* 淡紫→淡粉→淡橙，不纯白 */
@@ -49,6 +59,15 @@
 --aurora-2:      rgba(236, 72, 153, 0.14)
 --aurora-3:      rgba(251, 146, 60, 0.12)
 --aurora-opacity: 0.85
+
+/* 浅色胶囊：白底微透 + 柔和扩散影 + 轻彩光外晕 */
+--capsule-bg:            rgba(255, 255, 255, 0.72)
+--capsule-stroke:        rgba(255, 255, 255, 0.92)
+--capsule-shadow:        0 1px 2px rgba(76,29,149,.06), 0 10px 28px rgba(76,29,149,.09)
+--capsule-glow-accent:   蓝→紫→粉桃轻彩光外晕
+--capsule-glow-success:  柔和绿色完成态外晕
+--capsule-glow-warn:     暖橙轻提示外晕
+--hero-ambient-opacity:  0.18
 ```
 
 **主题默认跟随系统**（`auto`）；可在「自动 / 浅色 / 深色」之间手动切换，选择记在 `localStorage.theme`
@@ -91,56 +110,45 @@
    仍然只在桌面端 `hover: hover` 且未开启减少动效时启用
 7. **极光背景**动画只动 `transform`，`prefers-reduced-motion` 下静止（见 §1.2）
 8. **缓动节奏集中在 `tokens.css`**：`--ease-out`（入场快起慢收）、`--ease-snap`（跟手滑动）、
-   `--ease-spring`（轻过冲回弹）、`--ease-emphasized`（面板展开）；对应 `--dur-spring` / `--dur-flow`
-   / `--hero-stagger`。参考 Bézier Easing 的控制点调法，不引入运行时库
+   `--ease-spring`（近临界阻尼，几乎无过冲）、`--ease-emphasized`（面板展开）；对应 `--dur-capsule` / `--dur-spring`
+   / `--dur-flow` / `--hero-stagger: 70ms` / `--hero-char-dur: 680ms`。参考 Bézier Easing 的控制点调法，不引入运行时库
 9. **借鉴 8 个开源 UI 动效库的交互模式，零新增依赖**（见 ADR 0003）：
    - React Bits SplitText → Hero 逐字入场（`src/components/ui/SplitText.astro`，连续渐变跨字，`--hero-stagger`）
-   - Motion / Animate UI → 导航高亮弹簧入场、主题图标与按钮按压回弹（CSS `--ease-spring`）
-   - Magic UI → 关于页玻璃「复制邮箱」完成态；文章页顶部阅读进度条
+   - Motion / Animate UI → 导航滑移胶囊（只动 `transform` / `width`）、主题图标与按钮按压近临界阻尼形变
+   - Magic UI → 关于页复制邮箱绿色完成态外晕；文章页胶囊 HUD + 阅读进度条
    - NumberFlow → 阅读百分比逐位滚动（`src/components/ui/NumberRoll.astro`，`%` 独立对齐）
-   - Liquid Glass 已接入；dnd kit 无拖拽排序场景，不引入
+   - Liquid Glass 引擎已全部退休；dnd kit 无拖拽排序场景，不引入
 
 ### 1.6 图标
 
 - 内联 SVG（stroke 风格，24×24，`currentColor`），**不用 emoji**
 - 社交图标自托管 SVG，不引外部请求
 
-### 1.7 Liquid Glass 组件（liquid-glass-react，单点例外）
+### 1.7 通透胶囊组件（纯 CSS，零新增依赖）
 
-- 使用 npm 包 **`liquid-glass-react@^1.1.1`**（MIT，[rdev/liquid-glass-react](https://github.com/rdev/liquid-glass-react)），
-  替换原 vendored `bilalgursen/liquid-glass`；所有调用点统一走 `GlassSurface.tsx` 适配层
-- 调校参数（集中在 `GlassSurface.tsx` 与 `src/styles/global.css` 的 `.lg-surface`）：
-  - 导航：`displacementScale=48`、`blurAmount=0.02`、`saturation=130`、`aberrationIntensity=1.2`、`elasticity=0.1`、`cornerRadius=999`、`padding=4px`
-  - 按钮：`displacementScale=36`、`blurAmount=0.02`、`aberrationIntensity=1`、`cornerRadius=999`
-  - 卡片/面板：`displacementScale=38–42`、`blurAmount=0.02`、`saturation=125`、`aberrationIntensity=1`、`cornerRadius=20`
-  - `.lg-surface .glass` 提供 `tokens.css` 的深浅玻璃底色 + 内描边兜底；Safari / Firefox 无位移折射时仍清晰可读
-- `astro.config.mjs` 为 Node 20 SSR 补 `navigator` shim；`GlassSurface.tsx` 解包 CJS/ESM 默认导出
-- React island 按需挂载：导航与主按钮 `client:idle`、卡片 / 面板 `client:visible`
+- **设计方向**：「通透胶囊 + 1px 极细内描边 + 低饱和语义外晕 + 近临界阻尼形变」，
+  不再使用 `feDisplacementMap` 透镜弯折 / WebGL；`bilalgursen/liquid-glass` 与 `liquid-glass-react` 均已退休，严禁两套玻璃并存
+- 所有调用点统一走 `src/components/islands/GlassSurface.tsx` 适配层（`data-capsule` + `.capsule`），
+  参数集中在 `tokens.css` 的 `--capsule-*`，组件内不写裸色值：
+  - 胶囊（pill，`--radius-pill`）：导航、主题按钮、Hero 主按钮、复制邮箱按钮、页脚社交图标
+  - 面板（panel，`--radius-card`）：项目卡片、About / 文章 / 页脚等内容面板（`GlassPanel`）
+  - 语义外晕：`--capsule-glow-accent`（蓝→紫→粉桃微光，主按钮与悬停/聚焦）、
+    `--capsule-glow-success`（绿色完成态，`CopyEmailButton` 复制成功）、
+    `--capsule-glow-warn`（暖橙轻提示，复制失败区分）
+  - 浅色：白底微透胶囊 + 柔和扩散影 + 轻彩光外晕；深色：低亮度半透面 + 1px 高光内描边 + 收敛外晕
 - 使用位置：
-  - 导航 → `GlassButtonGroup`（4 个导航按钮，`material="tinted"` + token 颜色，随 `data-theme` 变化；
-    **整组单独居中**：桌面端绝对居中于头部（与左侧站点名 / 右侧主题按钮无关），
-    手机端整组**固定在页面底部浮起**（`fixed bottom-left-1/2`，含 safe-area）；
-    **选中项再叠一层浮动玻璃高亮**（`.nav-highlight`：半透明 + backdrop blur + 内描边 + 阴影，类似 iOS 分段控件），
-    由 `GlassNavGroup` 按 `aria-current="page"` 给 `GlassButtonGroupItem` 加类实现）
+  - 导航 → `GlassNavGroup`（4 个导航胶囊；桌面端绝对居中于头部，手机端固定在页面底部浮起含 safe-area；
+    `.nav-highlight` 标记 `aria-current="page"`，`.nav-cursor` 作为共用滑移胶囊，只动 `transform` 与 `width` 平滑让位）
   - 站点名 `TakumiOnTheMoon` → 左侧纯文字（渐变文字，无底框）
-  - 主题切换 → `GlassButton`（40×40 的图标按钮，「自动 / 浅色 / 深色」三档循环）
-  - Hero 主 CTA「查看项目」、About「了解更多」→ `GlassButton`（`GlassLinkButton`，主/次）
-  - 项目/文章卡片、内容面板（About 摘要、最近文章、页脚、关于页、文章/项目正文、空状态）→ `GlassPanel`（封装 `GlassCard`）
-  - 页脚社交图标 → `GlassIconLinks`（`GlassButton` 40×40）
-- React island 放在 `src/components/islands/`，按需挂载：
-  - 导航与主按钮 `client:idle`（SSR 已出 HTML，hydration 延后）
-  - 卡片 / 面板 `client:visible`（滚动到才加载）
-- **`live`（每帧重绘）** 由 `useLiveGlass` 决定（纯函数 `src/lib/glass.ts`，有单测）：
-  - `prefers-reduced-motion: reduce` → 关（极光此时静止）
-  - 检测到**软件 WebGL 渲染**（SwiftShader / llvmpipe / Software / Basic Render）→ 关（软件下每帧重绘会占满主线程）
-  - 默认 false，hydration 后再按条件打开
-    实测（headless Chromium / SwiftShader，无 GPU）：`live` 开 10 FPS、主线程 ≈100%；`live` 关 60 FPS、
-    主线程空闲。有 GPU 的真实设备未能在此环境验证（见 ADR 0006）。
+  - 主题切换 → `GlassThemeToggle`（40×40 图标胶囊，「自动 / 浅色 / 深色」三档循环）
+  - Hero 主 CTA「查看项目」、About「了解更多」→ `GlassLinkButton`（主/次）
+  - 项目卡片、内容面板 → `GlassPanel` / `GlassProjectBento` / `GlassProjectList`（统一 `.capsule--panel`）
+  - 页脚社交图标 → `GlassIconLinks`（40×40 图标胶囊）
+- React island 按需挂载：导航与主按钮 `client:idle`（SSR 已出 HTML，hydration 延后），卡片 / 面板 `client:visible`
 - **兜底**：
-  - 无 WebGL2 → 组件退回普通 CSS 外观（组件内置）
-  - `prefers-reduced-motion: reduce` → 组件自身减少动效；极光静止
-  - `prefers-reduced-transparency: reduce` → 我们隐藏玻璃画布、把 `.glass` 与 `[data-glass-host]` 设为不透明
-- 深色变体：`@custom-variant dark` 指向 `[data-theme='dark']`，让组件 CSS 兜底里的 `dark:` 类生效
+  - `prefers-reduced-motion: reduce` → 所有形变、导航滑移与光晕脉冲立即归位；极光与 Hero 氛围底光静止
+  - `prefers-reduced-transparency: reduce` → 去掉 `backdrop-filter`，`.capsule` / `.nav-*` / 进度 HUD 退回不透明实体底色
+  - Chrome / Safari / Firefox 均走同一套 CSS 胶囊与外晕，无位移折射的浏览器盲区
 
 ## 2. 首页视觉方案（关键）
 
@@ -211,7 +219,7 @@ src/
 │   │   ├── SiteNav.astro
 │   │   └── SiteFooter.astro
 │   ├── islands/                # 我们自己的 React island（遵守全部项目规则）
-│   │   ├── GlassSurface.tsx     # Liquid Glass React 统一适配层（client:idle / visible）
+│   │   ├── GlassSurface.tsx     # 纯 CSS 通透胶囊适配层（零新增依赖）
 │   │   ├── GlassNavGroup.tsx   # 导航玻璃工具栏（client:idle，含选中项浮动玻璃高亮）
 │   │   ├── GlassThemeToggle.tsx # 主题切换玻璃按钮（自动/浅色/深色，client:idle）
 │   │   ├── GlassLinkButton.tsx # 主按钮/文字玻璃按钮（client:idle）
@@ -247,19 +255,19 @@ src/
 
 ## 4. 技术选型及理由
 
-| 选择                           | 理由                                                      | 被否方案                            |
-| ------------------------------ | --------------------------------------------------------- | ----------------------------------- |
-| **Astro 5**（静态输出）        | 默认零 JS、内容集合内置、构建快，适合内容站               | Next.js（过重）、纯 HTML（难维护）  |
-| **Tailwind CSS v4**            | `@tailwindcss/vite`；设计 token 通过 `@theme inline` 映射 | CSS Modules（重复多）               |
-| **React 19（仅 island）**      | liquid-glass 组件是 React 组件；只用于需要交互的玻璃控件  | 自写玻璃效果（库明确禁止）          |
-| **原生 CSS 动画 + 按需 JS**    | 性能预算紧；GSAP 仅用于 Hero 序列且动态 `import()`        | 全量 GSAP / Framer Motion（体积大） |
-| **TypeScript + `astro check`** | 类型检查可作 CI 门禁                                      | 纯 JS（无门禁）                     |
-| **ESLint + Prettier**          | 统一风格，CI 可拦截                                       | —                                   |
-| **Vitest**                     | 单测工具函数（`github.ts` 兜底、`seo.ts`、motion 判定）   | Jest（配置重）                      |
-| **Playwright**                 | E2E：首页、导航、主题切换、项目 dialog、404、移动视口     | Cypress                             |
-| **Lighthouse CI**              | 性能预算门禁（≥ 90）                                      | 手动跑                              |
-| **lychee**                     | 链接检查（内部 + 外部缓存）                               | 手点                                |
-| **Dependabot**                 | npm + GitHub Actions 自动更新 PR                          | Renovate                            |
+| 选择                           | 理由                                                      | 被否方案                               |
+| ------------------------------ | --------------------------------------------------------- | -------------------------------------- |
+| **Astro 5**（静态输出）        | 默认零 JS、内容集合内置、构建快，适合内容站               | Next.js（过重）、纯 HTML（难维护）     |
+| **Tailwind CSS v4**            | `@tailwindcss/vite`；设计 token 通过 `@theme inline` 映射 | CSS Modules（重复多）                  |
+| **React 19（仅 island）**      | 仅用于需要交互的胶囊控件；视觉由纯 CSS 实现，零新增依赖   | 引入第三方玻璃引擎（体积与兼容性代价） |
+| **原生 CSS 动画 + 按需 JS**    | 性能预算紧；GSAP 仅用于 Hero 序列且动态 `import()`        | 全量 GSAP / Framer Motion（体积大）    |
+| **TypeScript + `astro check`** | 类型检查可作 CI 门禁                                      | 纯 JS（无门禁）                        |
+| **ESLint + Prettier**          | 统一风格，CI 可拦截                                       | —                                      |
+| **Vitest**                     | 单测工具函数（`github.ts` 兜底、`seo.ts`、motion 判定）   | Jest（配置重）                         |
+| **Playwright**                 | E2E：首页、导航、主题切换、项目 dialog、404、移动视口     | Cypress                                |
+| **Lighthouse CI**              | 性能预算门禁（≥ 90）                                      | 手动跑                                 |
+| **lychee**                     | 链接检查（内部 + 外部缓存）                               | 手点                                   |
+| **Dependabot**                 | npm + GitHub Actions 自动更新 PR                          | Renovate                               |
 
 > 详细决策记录见 `docs/adr/`。
 

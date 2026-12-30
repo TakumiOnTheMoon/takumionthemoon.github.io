@@ -31,26 +31,6 @@ function CopyIcon() {
   );
 }
 
-function CheckIcon() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="m5 13 4 4L19 7" />
-    </svg>
-  );
-}
-
 function ErrorIcon() {
   return (
     <svg
@@ -138,26 +118,31 @@ export function CopyEmailButton({ email, label, copiedLabel, errorLabel }: CopyE
         ? `${errorLabel}：${email}`
         : '';
 
+  const tone = status === 'copied' ? 'success' : status === 'error' ? 'warn' : 'default';
+  const stateClass =
+    status === 'copied'
+      ? 'text-[var(--capsule-text-success)]'
+      : status === 'error'
+        ? 'text-[var(--capsule-text-warn)]'
+        : 'text-text';
+
   return (
     <GlassSurface
       padding="6px 14px"
-      cornerRadius={999}
-      displacementScale={36}
-      blurAmount={0.02}
-      saturation={130}
-      aberrationIntensity={1}
-      elasticity={0.12}
+      tone={tone}
       contentClassName="inline-flex items-center justify-center"
     >
       <button
         type="button"
-        className="spring-hit text-text rounded-pill inline-flex items-center justify-center gap-2 border-0 bg-transparent p-0 text-xs font-semibold"
+        className={`spring-hit rounded-pill inline-flex items-center justify-center gap-2 border-0 bg-transparent p-0 text-xs font-semibold ${stateClass}`}
         onClick={handleCopy}
         aria-label={`${currentLabel}：${email}`}
       >
-        <span key={status} className="icon-spring">
-          {status === 'copied' ? <CheckIcon /> : status === 'error' ? <ErrorIcon /> : <CopyIcon />}
-        </span>
+        {status !== 'copied' && (
+          <span key={status} className="icon-spring">
+            {status === 'error' ? <ErrorIcon /> : <CopyIcon />}
+          </span>
+        )}
         {currentLabel}
       </button>
       <span className="sr-only" role="status" aria-live="polite">

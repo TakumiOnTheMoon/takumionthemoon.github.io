@@ -5,15 +5,6 @@ import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 import mdx from '@astrojs/mdx';
 
-// liquid-glass-react@1.1.1 在渲染期读取 navigator.userAgent；
-// .nvmrc 为 Node 20.18.1（无全局 navigator），SSR 预渲染前补一个最小 shim。
-if (typeof globalThis.navigator === 'undefined') {
-  Object.defineProperty(globalThis, 'navigator', {
-    value: { userAgent: '' },
-    configurable: true,
-  });
-}
-
 /**
  * 站点配置
  * - output: static（默认），纯静态输出

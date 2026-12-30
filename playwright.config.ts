@@ -3,8 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
-  // 玻璃组件在 headless 里走 SwiftShader 软件 WebGL，CPU 很重；多 worker 并行会抢 CPU 导致超时，
-  // 所以固定单 worker（本地 34 个测试约 40s，CI 也能稳定通过）
+  // 固定单 worker，避免多浏览器并行抢 CPU 导致超时（本地 30+ 测试约 30s）
   workers: 1,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
@@ -26,8 +25,7 @@ export default defineConfig({
       name: 'mobile-chromium',
       use: {
         ...devices['Pixel 7'],
-        // headless 用 SwiftShader 软件渲染，DPR 2 时玻璃画布像素是 4 倍、会拖垮主线程；
-        // 这里降到 1 只为让 E2E 在 CI 上跑得动，真实手机的 DPR 与 GPU 不受影响
+        // 移动端与桌面端统一使用设备默认 DPR
         deviceScaleFactor: 1,
       },
     },

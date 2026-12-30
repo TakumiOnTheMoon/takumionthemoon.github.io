@@ -6,7 +6,7 @@
 
 ## 特性
 
-- 深色为主的视觉：紫 → 粉 → 橙 的流动渐变、Liquid Glass 面板、Bento Grid 作品区
+- 深色为主的视觉：紫 → 粉 → 橙 的流动渐变、纯 CSS 通透胶囊（语义外晕）、Bento Grid 作品区
 - 首屏超大渐变标题（逐字入场）、头像 Story 渐变光环
 - 滚动入场、悬停倾斜、光标光晕（按需加载，尊重 `prefers-reduced-motion`）
 - 深浅色主题切换（默认跟随系统，可切「自动 / 浅色 / 深色」）
@@ -55,8 +55,7 @@ Lighthouse 与链接检查见 [docs/runbook.md](docs/runbook.md) 和 [AGENTS.md]
 ├── src/
 │   ├── components/ui/              # 通用组件（Astro）
 │   ├── components/sections/        # 页面区块（Astro）
-│   ├── components/islands/         # 我们的 React island（导航/按钮/卡片玻璃组件）
-│   ├── islands/                    # React island（含 GlassSurface 适配层，liquid-glass-react）
+│   ├── components/islands/         # 我们的 React island（导航/按钮/卡片通透胶囊）
 │   ├── layouts/                    # 页面骨架
 │   ├── pages/                      # 路由
 │   ├── content/                    # projects / posts 内容集合

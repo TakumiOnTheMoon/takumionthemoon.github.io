@@ -12,7 +12,7 @@ export interface SocialLink {
 
 export const social: SocialLink[] = [
   { label: 'GitHub', href: 'https://github.com/TakumiOnTheMoon', icon: 'github' },
-  { label: 'Email', href: 'mailto:samuikwu@gmail.com', icon: 'email' },
+  { label: 'Email', href: 'mailto:hi.takumionthemoon@gmail.com', icon: 'email' },
   { label: 'RSS', href: '/rss.xml', icon: 'rss' },
   // { label: 'X', href: 'https://x.com/your-handle', icon: 'x' },
 ];
