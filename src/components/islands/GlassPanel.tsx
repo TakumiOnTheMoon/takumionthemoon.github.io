@@ -14,17 +14,7 @@ export interface GlassPanelProps {
  */
 export function GlassPanel({ children, className = '', role }: GlassPanelProps) {
   return (
-    <GlassSurface
-      block
-      cornerRadius={20}
-      displacementScale={38}
-      blurAmount={0.02}
-      saturation={125}
-      aberrationIntensity={1}
-      elasticity={0.06}
-      role={role}
-      contentClassName={`text-text ${className}`}
-    >
+    <GlassSurface shape="panel" role={role} contentClassName={`text-text ${className}`}>
       {children}
     </GlassSurface>
   );

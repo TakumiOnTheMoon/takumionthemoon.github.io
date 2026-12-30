@@ -54,12 +54,7 @@ export function GlassLinkButton({
   return (
     <GlassSurface
       padding={PADDINGS[size]}
-      cornerRadius={999}
-      displacementScale={36}
-      blurAmount={0.02}
-      saturation={130}
-      aberrationIntensity={1}
-      elasticity={0.15}
+      tone={tone === 'primary' ? 'accent' : 'default'}
       contentClassName="inline-flex items-center justify-center"
     >
       <a

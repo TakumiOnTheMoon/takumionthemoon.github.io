@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('Liquid glass islands', () => {
+test.describe('Pure CSS capsule islands', () => {
   test('desktop nav is a glass toolbar with accessible links', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop-chromium', 'desktop nav only');
     await page.goto('/');
@@ -30,23 +30,25 @@ test.describe('Liquid glass islands', () => {
     expect(focusedText).toBe('项目');
   });
 
-  test('falls back to plain CSS look without WebGL2 (content still usable)', async ({ page }) => {
-    // 关掉 WebGL2，模拟不支持的环境
-    await page.addInitScript(() => {
-      const original = HTMLCanvasElement.prototype.getContext;
-      // @ts-expect-error test shim
-      HTMLCanvasElement.prototype.getContext = function (type: string, ...args: unknown[]) {
-        if (type === 'webgl2' || type === 'webgl') return null;
-        return (original as (...a: unknown[]) => unknown).call(this, type, ...args);
+  test('capsules render with pure CSS surface, 1px inset stroke and no canvas', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const capsule = page.locator('[data-capsule]').first();
+    await expect(capsule).toBeVisible();
+    const style = await capsule.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return {
+        backdrop: cs.backdropFilter || cs.getPropertyValue('-webkit-backdrop-filter'),
+        boxShadow: cs.boxShadow,
+        canvases: document.querySelectorAll('canvas').length,
+        svgFilters: document.querySelectorAll('feDisplacementMap').length,
       };
     });
-
-    await page.goto('/');
-    // 主按钮仍在且可用
-    await expect(page.getByRole('link', { name: '查看项目' })).toBeVisible();
-    // 导航仍可用（桌面与手机都直接显示四个玻璃导航按钮）
-    const toolbar = page.getByRole('toolbar', { name: '主导航菜单' });
-    await expect(toolbar.getByRole('link', { name: '项目', exact: true })).toBeVisible();
+    expect(style.backdrop).toContain('blur');
+    expect(style.boxShadow).toContain('inset');
+    expect(style.canvases).toBe(0);
+    expect(style.svgFilters).toBe(0);
   });
 
   test('ships opaque fallback CSS for prefers-reduced-transparency', async ({ page }) => {
@@ -75,15 +77,15 @@ test.describe('Liquid glass islands', () => {
       return found.join('\n');
     });
     expect(ruleText).toContain('backdrop-filter');
-    expect(ruleText).toContain('canvas');
+    expect(ruleText).toContain('capsule');
   });
 
   test('projects list page renders glass cards and links work', async ({ page }) => {
     await page.goto('/projects/');
     const card = page.locator('main a[href="/projects/placeholder-project/"]').first();
     await expect(card).toBeVisible();
-    // 卡片是 GlassCard（data-glass-host），并且进入视口后会 hydrate
-    await expect(page.locator('main [data-glass-host]').first()).toBeAttached();
+    // 卡片是纯 CSS 胶囊（data-capsule），并且进入视口后会 hydrate
+    await expect(page.locator('main [data-capsule]').first()).toBeAttached();
     await card.click();
     await expect(page).toHaveURL(/\/projects\/placeholder-project\/$/);
   });
@@ -166,5 +168,40 @@ test.describe('Liquid glass islands', () => {
     } else {
       expect(box.positioned?.position).toBe('absolute');
     }
+  });
+
+  test('active nav indicator slides with transform and width without jumping', async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop-chromium', 'desktop hover only');
+    await page.goto('/');
+    await page.waitForFunction(
+      () => document.querySelectorAll('astro-island:not([ssr])').length > 0,
+    );
+    const active = page.locator('[role="toolbar"] a[aria-current="page"]');
+    const cursor = page.locator('[role="toolbar"] .nav-cursor');
+    await expect(cursor).toHaveClass(/nav-cursor--animated/);
+    await expect(cursor).toHaveCSS('opacity', '1');
+
+    const activeBox = await active.boundingBox();
+    const cursorBox = await cursor.boundingBox();
+    expect(activeBox).not.toBeNull();
+    expect(cursorBox).not.toBeNull();
+    if (!activeBox || !cursorBox) return;
+    expect(Math.abs(cursorBox.x - activeBox.x)).toBeLessThan(2);
+    expect(Math.abs(cursorBox.width - activeBox.width)).toBeLessThan(2);
+
+    // 悬停到「项目」后指示片平滑滑移并改变宽度
+    const projects = page.getByRole('toolbar', { name: '主导航菜单' }).getByRole('link', {
+      name: '项目',
+      exact: true,
+    });
+    await projects.hover();
+    await expect
+      .poll(async () => {
+        const box = await cursor.boundingBox();
+        return box ? Math.abs(box.x - (await projects.boundingBox())!.x) : Infinity;
+      })
+      .toBeLessThan(2);
   });
 });

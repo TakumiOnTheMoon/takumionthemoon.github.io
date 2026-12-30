@@ -53,14 +53,8 @@ export function GlassProjectBento({ projects }: { projects: GlassProject[] }) {
         return (
           <li key={project.slug} className={`reveal ${sizeClass}`}>
             <GlassSurface
-              block
+              shape="panel"
               className="group h-full"
-              cornerRadius={20}
-              displacementScale={42}
-              blurAmount={0.02}
-              saturation={125}
-              aberrationIntensity={1}
-              elasticity={0.08}
               contentClassName="text-text h-full"
             >
               <a

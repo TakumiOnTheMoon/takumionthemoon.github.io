@@ -98,16 +98,7 @@ export function GlassThemeToggle() {
   const label = mounted ? LABELS[mode] : '主题';
 
   return (
-    <GlassSurface
-      padding="0px"
-      cornerRadius={999}
-      displacementScale={36}
-      blurAmount={0.02}
-      saturation={130}
-      aberrationIntensity={1}
-      elasticity={0.15}
-      contentClassName="flex items-center justify-center"
-    >
+    <GlassSurface contentClassName="flex items-center justify-center">
       <button
         id="theme-toggle"
         type="button"

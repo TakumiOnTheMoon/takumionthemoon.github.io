@@ -78,16 +78,7 @@ export function GlassIconLinks({ items }: { items: GlassIconLink[] }) {
         const external = item.href.startsWith('http');
         return (
           <li key={item.href}>
-            <GlassSurface
-              padding="0px"
-              cornerRadius={999}
-              displacementScale={36}
-              blurAmount={0.02}
-              saturation={130}
-              aberrationIntensity={1}
-              elasticity={0.12}
-              contentClassName="flex items-center justify-center"
-            >
+            <GlassSurface contentClassName="flex items-center justify-center">
               <a
                 href={item.href}
                 aria-label={item.label}

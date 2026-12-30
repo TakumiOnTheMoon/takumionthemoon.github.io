@@ -147,27 +147,28 @@
     }
   }
 
-  /* 减少透明度偏好：去掉透明/模糊层，保持实体底色 */
+  /* 减少透明度偏好：去掉模糊层，保持实体底色与内描边 */
   @media (prefers-reduced-transparency: reduce) {
     body::before {
       animation: none;
       opacity: 0.5;
     }
 
-    .glass {
+    .capsule,
+    .nav-highlight,
+    .nav-cursor,
+    .read-progress__hud {
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
       background: var(--color-surface);
     }
 
-    /* 玻璃组件：退回不透明 CSS 外观（Safari/Firefox 无位移折射时同样可读） */
-    [data-glass-host] {
-      background: var(--color-surface) !important;
-      color: var(--color-text) !important;
+    .capsule--success {
+      background: var(--capsule-bg-success);
     }
 
-    [data-glass-host] canvas {
-      display: none !important;
+    .capsule--warn {
+      background: var(--capsule-bg-warn);
     }
   }
 }
@@ -181,79 +182,92 @@
     padding-inline: var(--gutter);
   }
 
-  /* Liquid Glass 面板 */
-  .glass {
-    background: var(--color-surface-glass);
-    border: 1px solid var(--color-border);
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
-    backdrop-filter: blur(16px) saturate(140%);
-  }
-
-  /* Liquid Glass React 适配层：库自带的 4 个装饰层默认 position: relative，
-     这里改为绝对定位以免撑开文档流；同时保留圆角背景兜底与非 Chromium 可读性 */
-  .lg-surface {
+  /* 通透胶囊：全站统一的纯 CSS 表面（浅/深双主题、1px 内描边、多层柔和影、语义外晕） */
+  .capsule {
     position: relative;
     isolation: isolate;
-  }
-
-  .lg-surface > :not(.lg-surface__glass) {
-    position: absolute !important;
-    top: 50% !important;
-    left: 50% !important;
-    pointer-events: none;
-  }
-
-  /* 库模板里的 Tailwind 类（opacity-0 等）在 node_modules 中未被扫描生成，
-     两块 bg-black 叠层会以 opacity:1 渲染并洗灰浅色主题；我们不用 overLight，直接隐藏 */
-  .lg-surface > div.bg-black {
-    display: none !important;
-  }
-
-  /* 库的两个 mix-blend 高光 span 会洗掉浅色主题下的按钮渐变；
-     边缘高光改用 token 化的内描边，折射仍由 .glass__warp 的 SVG 滤镜提供 */
-  .lg-surface > span {
-    display: none !important;
-  }
-
-  /* 库给内容容器自身加了 translate(-50%,-50%)，与已居中的装饰层错位；
-     内容容器回归文档流原位，弹性反馈由 .spring-hit 负责 */
-  .lg-surface__glass {
-    transform: none !important;
-  }
-
-  .lg-surface--block .glass {
-    display: flex;
-    width: 100%;
-  }
-
-  .lg-surface .glass {
-    overflow: visible !important;
-    gap: var(--space-2) !important;
-    background: var(--color-surface-glass);
-    border: 1px solid var(--color-border);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-pill);
+    background: var(--capsule-bg);
+    border: 1px solid var(--capsule-border);
+    -webkit-backdrop-filter: var(--capsule-blur);
+    backdrop-filter: var(--capsule-blur);
     box-shadow:
-      inset 0 0 0 1px var(--color-nav-highlight-edge),
-      var(--shadow-nav-highlight) !important;
-    font: inherit !important;
+      inset 0 0 0 1px var(--capsule-stroke),
+      var(--capsule-shadow);
+    transition:
+      background-color var(--dur-capsule) var(--ease-out),
+      border-color var(--dur-capsule) var(--ease-out),
+      box-shadow var(--dur-capsule) var(--ease-out),
+      transform var(--dur-spring) var(--ease-spring);
   }
 
-  .lg-surface .glass__warp {
-    overflow: hidden;
-    border-radius: inherit;
-  }
-
-  .lg-surface .glass > div:last-child {
-    font: inherit !important;
-    text-shadow: none !important;
+  .capsule--panel {
+    border-radius: var(--radius-card);
+    display: flex;
+    align-items: stretch;
+    justify-content: stretch;
     width: 100%;
+  }
+
+  .capsule--panel > div {
+    width: 100%;
+  }
+
+  .capsule:not(.capsule--success):not(.capsule--warn):hover,
+  .capsule:not(.capsule--success):not(.capsule--warn):focus-within {
+    background: var(--capsule-bg-hover);
+    box-shadow:
+      inset 0 0 0 1px var(--capsule-stroke),
+      var(--capsule-shadow),
+      var(--capsule-glow-accent);
+  }
+
+  .capsule--accent {
+    box-shadow:
+      inset 0 0 0 1px var(--capsule-stroke),
+      var(--capsule-shadow),
+      var(--capsule-glow-accent);
+  }
+
+  /* 复制成功：柔和绿色外晕完成态；失败：暖橙轻提示外晕 */
+  .capsule--success {
+    background: var(--capsule-bg-success);
+    box-shadow:
+      inset 0 0 0 1px var(--capsule-stroke-success),
+      var(--capsule-shadow),
+      var(--capsule-glow-success);
+    animation: capsule-glow-in var(--dur-base) var(--ease-out) both;
+  }
+
+  .capsule--warn {
+    background: var(--capsule-bg-warn);
+    box-shadow:
+      inset 0 0 0 1px var(--capsule-stroke-warn),
+      var(--capsule-shadow),
+      var(--capsule-glow-warn);
+    animation: capsule-glow-in var(--dur-base) var(--ease-out) both;
+  }
+
+  @keyframes capsule-glow-in {
+    from {
+      opacity: 0.82;
+      transform: scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .lg-surface > :not(.lg-surface__glass),
-    .lg-surface .glass {
-      transition: none !important;
+    .capsule,
+    .capsule--success,
+    .capsule--warn {
+      animation: none;
+      transform: none;
     }
   }
 
@@ -287,11 +301,45 @@
     }
   }
 
+  /* Hero 氛围底光：纯 CSS 极低透明度呼吸光斑，只动 transform，不占首屏主线程 */
+  .hero-ambient {
+    position: absolute;
+    inset: -12% -8% -18%;
+    z-index: -1;
+    pointer-events: none;
+    opacity: var(--hero-ambient-opacity);
+    background:
+      radial-gradient(38% 46% at 28% 42%, var(--aurora-1), transparent 72%),
+      radial-gradient(32% 40% at 76% 56%, var(--aurora-2), transparent 74%),
+      radial-gradient(30% 34% at 54% 82%, var(--aurora-3), transparent 76%);
+    transform: translate3d(0, 0, 0) scale(1);
+    animation: hero-ambient-breathe 18s ease-in-out infinite alternate;
+  }
+
+  @keyframes hero-ambient-breathe {
+    0% {
+      transform: translate3d(-1.5%, -1%, 0) scale(0.98);
+    }
+    100% {
+      transform: translate3d(1.5%, 1%, 0) scale(1.04);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-ambient {
+      animation: none;
+      transform: none;
+    }
+  }
+
   /* Hero 逐字入场（React Bits SplitText 思路）：每个字取同一条加宽渐变的一段，
      两侧各留 1em 余量供 --hero-flow 漂移，避免 background-repeat 回卷 */
   .hero-char {
     display: inline-block;
     white-space: pre;
+    /* 给 g/p/y 等降部留出绘制空间，同时负 margin 抵消行高变化，避免裁切与跳动 */
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
     color: var(--color-accent);
     background-image: linear-gradient(100deg, var(--grad-1), var(--grad-2) 45%, var(--grad-3));
     background-size: calc(var(--char-count, 1) * 100% + 0.8em) 100%;
@@ -340,18 +388,19 @@
     }
   }
 
-  /* 弹簧回弹：图标状态切换与按钮按压（Motion / Animate UI 思路） */
+  /* 近临界阻尼形变：图标状态切换与按钮按压 */
   .icon-spring {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    transform-origin: center;
     animation: icon-pop var(--dur-spring) var(--ease-spring) both;
   }
 
   @keyframes icon-pop {
     from {
       opacity: 0;
-      transform: rotate(-30deg) scale(0.6);
+      transform: rotate(-16deg) scale(0.84);
     }
     to {
       opacity: 1;
@@ -364,7 +413,15 @@
   }
 
   .spring-hit:active {
-    transform: scale(0.95);
+    transform: scale(0.96);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .icon-spring,
+    .spring-hit {
+      animation: none;
+      transform: none;
+    }
   }
 
   /* 滚动入场 */
@@ -394,8 +451,7 @@
     transition: transform var(--dur-fast) linear;
   }
 
-  /* 光标光晕 */
-  /* 导航选中项的浮动玻璃高亮（叠在 GlassButtonGroup 之上，类似 iOS 分段控件的选中片） */
+  /* 选中项自身的通透底色（E2E / 读屏契约：aria-current 可见胶囊） */
   .nav-highlight {
     background: var(--color-nav-highlight);
     box-shadow:
@@ -403,21 +459,10 @@
       var(--shadow-nav-highlight);
     -webkit-backdrop-filter: blur(8px) saturate(140%);
     backdrop-filter: blur(8px) saturate(140%);
-    animation: nav-pill-in var(--dur-spring) var(--ease-spring) both;
   }
 
-  @keyframes nav-pill-in {
-    from {
-      opacity: 0;
-      transform: scale(0.86);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-
-  /* 悬停/聚焦时的平滑让位指示片（Motion layout 思路）：只动 transform 与 width */
+  /* 选中与悬停/聚焦共用的平滑滑移胶囊：只动 transform 与 width（合成层），
+     近临界阻尼过渡，避免切换时生硬跳变或抖动 */
   .nav-cursor {
     position: absolute;
     top: 0;
@@ -425,15 +470,29 @@
     height: 100%;
     width: var(--nav-cursor-w, 0px);
     border-radius: var(--radius-pill);
-    background: var(--color-nav-highlight);
+    /* 仅提供滑移描边与语义外晕，不再叠加第二层半透明底色，避免降低选中项文字对比度 */
+    background: transparent;
+    box-shadow:
+      inset 0 0 0 1px var(--capsule-stroke),
+      var(--shadow-nav-highlight),
+      var(--capsule-glow-accent);
     opacity: var(--nav-cursor-opacity, 0);
     transform: translateX(var(--nav-cursor-x, 0px));
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .nav-cursor--animated {
     transition:
       transform var(--dur-spring) var(--ease-spring),
       width var(--dur-spring) var(--ease-spring),
       opacity var(--dur-fast) var(--ease-out);
-    pointer-events: none;
-    z-index: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-cursor {
+      transition: none !important;
+    }
   }
 
   .cursor-glow {
@@ -576,19 +635,24 @@
     transition: transform var(--dur-fast) var(--ease-snap);
   }
 
+  /* 阅读进度胶囊 HUD：与全站胶囊材质一致，只更新 --progress CSS 变量，无 React 重渲染 */
   .read-progress__hud {
     position: fixed;
     right: var(--gutter);
     bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
-    width: 44px;
-    height: 44px;
+    width: 52px;
+    height: 52px;
     display: grid;
     place-items: center;
     border-radius: 50%;
-    background: var(--color-surface-glass);
-    border: 1px solid var(--color-border);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    background: var(--capsule-bg);
+    border: 1px solid var(--capsule-border);
+    -webkit-backdrop-filter: var(--capsule-blur);
+    backdrop-filter: var(--capsule-blur);
+    box-shadow:
+      inset 0 0 0 1px var(--capsule-stroke),
+      var(--capsule-shadow),
+      var(--capsule-glow-accent);
     z-index: 45;
     pointer-events: none;
   }
@@ -633,9 +697,9 @@
     vertical-align: bottom;
   }
 
+  /* 百位列在 100% 时立即展开，避免 99→100 过程中短暂显示 00% */
   .digit-roll--hundreds {
     width: var(--hundreds-width, 0em);
-    transition: width var(--dur-base) var(--ease-snap);
   }
 
   .digit-roll__strip {

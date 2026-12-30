@@ -39,17 +39,7 @@ export function GlassProjectList({ projects }: { projects: GlassProjectListItem[
     <ul className="mt-8 grid gap-4 sm:grid-cols-2">
       {projects.map((project) => (
         <li key={project.slug} className="reveal">
-          <GlassSurface
-            block
-            className="group h-full"
-            cornerRadius={20}
-            displacementScale={42}
-            blurAmount={0.02}
-            saturation={125}
-            aberrationIntensity={1}
-            elasticity={0.08}
-            contentClassName="text-text h-full"
-          >
+          <GlassSurface shape="panel" className="group h-full" contentClassName="text-text h-full">
             <a
               href={`/projects/${project.slug}/`}
               className="flex h-full flex-col justify-between p-5 no-underline"
