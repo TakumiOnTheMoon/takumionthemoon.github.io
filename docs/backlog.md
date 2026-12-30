@@ -36,10 +36,9 @@
 
 - 见 `docs/placeholder-content.md`，全部替换真实内容后才能算"完成内容"。
 
-## Liquid Glass / 性能
+## 通透胶囊 / 性能
 
-- [x] `GlassCard` 的 `live` 在低端 / 无 GPU 设备上代价很大：已按设备能力关闭（软件 WebGL 渲染器检测 +
-      `prefers-reduced-motion`，见 `src/lib/glass.ts` / `useLiveGlass.ts`）
+- [x] 已退休 vendored `src/components/liquid-glass/` 与 `liquid-glass-react`，统一为纯 CSS 通透胶囊 + 语义外晕（零新增依赖，见 ADR 0003）
+- [x] 旧 `GlassCard` 的 `live` 每帧重绘代价随 WebGL 引擎一并退休：改为纯 CSS 呼吸光斑（只动 `transform`）
 - [ ] 考虑把导航与主按钮合并成一个 island，减少一次 `hydrateRoot`
-- [ ] 评估改用 `client:visible` / 更晚的 `client:idle` 进一步降低首屏 hydration 成本（首页 JS gzip ≈80 KB 初始 / ≈147 KB 水合后）
-- [x] 已替换为 npm 包 `liquid-glass-react@^1.1.1`（见 ADR 0003 补充），删除 `@ui-sdk/*` 与 vendored 目录
+- [ ] 评估改用 `client:visible` / 更晚的 `client:idle` 进一步降低首屏 hydration 成本

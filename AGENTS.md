@@ -80,17 +80,17 @@ lychee --offline --no-progress --root-dir "$PWD/dist" "$PWD/dist"
 - 不添加第三方脚本 / 统计（需要先问）
 - 不放手机号、住址、内网地址、IP、密钥
 
-## 玻璃组件（Liquid Glass React，单点例外）
+## 通透胶囊（纯 CSS，零新增依赖）
 
-玻璃效果使用 npm 包 **`liquid-glass-react@^1.1.1`**（[rdev/liquid-glass-react](https://github.com/rdev/liquid-glass-react)，MIT，peer `react >=19` / `react-dom >=19`），
-替换了此前的 vendored `bilalgursen/liquid-glass`，**不允许双库并存**。详见 `docs/adr/0003-motion-strategy.md`。
+胶囊视觉统一由 `src/components/islands/GlassSurface.tsx` 适配层 + `src/styles/global.css` 的 `.capsule` 实现：
+微透表面 + `backdrop-filter` 轻模糊 + 1px 极细高光内描边（`inset`）+ 多层柔和影 + 低饱和语义外晕
+（蓝→紫→粉桃强调 / 绿色完成 / 暖橙提示），形变采用近临界阻尼 `--ease-spring`。
 
-- 所有玻璃调用点统一走 `src/components/islands/GlassSurface.tsx` 适配层：集中调校折射/模糊/圆角/色差参数，
-  并在 `src/styles/global.css` 用 `.lg-surface` 修正库的装饰层定位与浅色主题高光
-- `astro.config.mjs` 在 Node 20 SSR 下补 `navigator` shim；`GlassSurface.tsx` 解包 CJS/ESM 默认导出
-- 该库在 Safari / Firefox 仅部分支持位移折射（无位移效果），`tokens.css` 的玻璃底色与边框提供可读性兜底
+- 材质与外晕变量集中在 `src/styles/tokens.css` 的 `--capsule-*`，浅/深双主题分别调校；组件内不写裸色值
+- 不使用 `feDisplacementMap` / WebGL / canvas；`bilalgursen/liquid-glass`（vendored `src/components/liquid-glass/`）
+  与 `liquid-glass-react` 均已退休，**严禁两套玻璃样式并存**。详见 `docs/adr/0003-motion-strategy.md`
 - 我们自己的 React island 放在 `src/components/islands/`（如 `GlassNavGroup.tsx`、`GlassLinkButton.tsx`），
-  遵守全部项目规则；React 仅用于需要交互的玻璃组件，按 `client:idle` / `client:visible` 挂载，静态内容仍由 Astro 渲染
+  遵守全部项目规则；React 仅用于需要交互的胶囊组件，按 `client:idle` / `client:visible` 挂载，静态内容仍由 Astro 渲染
 
 ## 入口与结构
 

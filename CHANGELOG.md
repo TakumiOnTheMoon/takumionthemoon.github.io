@@ -4,6 +4,19 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **设计切换为「通透胶囊 + 极细内描边 + 低饱和语义外晕 + 近临界阻尼形变」**（零新增依赖）：
+  退休 `liquid-glass-react` 与 vendored `bilalgursen/liquid-glass`（`src/components/liquid-glass/` 已删除），
+  移除 `astro.config.mjs` 的 `navigator` shim 与 `.lg-surface` 兼容层；`GlassSurface.tsx` 改为纯 CSS 胶囊适配层
+  （`backdrop-filter` 轻模糊 + 1px `inset` 高光内描边 + 多层柔和影 + 蓝→紫→粉桃 / 绿 / 暖橙语义外晕），
+  浅/深主题分别调校 `--capsule-*`；`--ease-spring` 调为近临界阻尼（无抖动过冲）
+- 导航选中/悬停/聚焦共用平滑滑移胶囊（只动 `transform` 与 `width`）；主题切换与复制按钮严格几何居中；
+  `CopyEmailButton` 默认通透胶囊 → 复制成功绿色 `✓ 已复制` 外晕，失败暖橙提示外晕（保留 `aria-live` 与 `execCommand` 兜底）
+- `ReadProgress` 胶囊 HUD 与三位 `NumberRoll` / 进度环 / `aria-valuenow` 完全一致（`100%` 不截断）；
+  Hero 新增极低透明度纯 CSS `transform` 呼吸氛围底光；`SplitText` 保留 `70ms` stagger / `680ms` 单字时长并补齐降部空间
+- 文档同步：`docs/adr/0003-motion-strategy.md`、`docs/design.md`、`AGENTS.md`、`README.md`、`docs/runbook.md`
+
 ### Fixed
 
 - **动效脚本只在首页加载**，导致其他页面缺少光标光晕、且 `.reveal` 元素（`/about/`、`/projects/`、`/blog/`）
@@ -35,7 +48,7 @@
 
 ### Changed
 
-- **玻璃组件单点例外替换**：引入 `liquid-glass-react@^1.1.1`（rdev/liquid-glass-react，MIT，peer React ≥19），
+- **玻璃组件单点例外替换（随后已在本轮退休，见上方设计切换）**：引入 `liquid-glass-react@^1.1.1`（rdev/liquid-glass-react，MIT，peer React ≥19），
   删除 vendored `src/components/liquid-glass/`、`useLiveGlass.ts`、`src/lib/glass.ts` 及 `@ui-sdk/*` 依赖；
   所有调用点统一走 `GlassSurface.tsx` 适配层（详见 ADR 0003 补充）
 - 修复 `NumberRoll` 100% 截断为 `10%` 的缺陷：新增百位列与 `splitPercentDigits` 单测；
